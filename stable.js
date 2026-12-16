@@ -619,11 +619,11 @@ async function sendChat(text){
       ?await window.meuInglesGptAsk(payload)
       :await askAI(payload);
     chatHistory.push({role:'user',content:text},{role:'assistant',content:(d.reply_pt||'')+' '+(d.reply_en||'')});
-    const reply=[d.reply_pt,d.reply_en].filter(Boolean).join(' • ');addMsg(reply,'bot',d.provider||'GPT');bot?.classList.remove('thinking');await speakBoth(d.reply_pt||'',d.reply_en||'');
+    const reply=[d.reply_pt,d.reply_en].filter(Boolean).join(' • ');addMsg(reply,'bot',d.provider||'Professor online');bot?.classList.remove('thinking');await speakBoth(d.reply_pt||'',d.reply_en||'');
   }catch(e){
     bot?.classList.remove('thinking');
     const message=String(e?.message||'');
-    addMsg(message==='Login cancelado.'?'Entre no GPT quando quiser continuar.':'O GPT não respondeu agora. Tente novamente em alguns segundos.','bot');
+    addMsg(message||'O professor não respondeu agora. Tente novamente em alguns segundos.','bot');
   }
 }
 window.stableChatSend=()=>{const i=$('#chatText');const t=i?.value.trim();if(t){i.value='';sendChat(t)}};

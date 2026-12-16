@@ -244,8 +244,10 @@ async function say(text,emotion='neutral'){
        const u=new SpeechSynthesisUtterance(String(text));
        u.lang='pt-BR';
        u.rate=1;
-       u.onend=resolve;
-       u.onerror=resolve;
+       let done=false;const finish=()=>{if(!done){done=true;resolve()}};
+       u.onend=finish;
+       u.onerror=finish;
+       setTimeout(finish,Math.max(6000,Math.min(30000,String(text).length*180+2000)));
        window.speechSynthesis.speak(u);
      });
    }
@@ -469,9 +471,14 @@ async function startV26SubscriptionLive(extra=''){
     syncLiveUi();
     return true;
   }catch(error){
+    /* Professor de volta: se o ao vivo antigo não abrir, a conversa continua
+       por turnos (microfone ou texto -> cérebro online -> voz), sem login. */
     setBusy(false);
-    setRobotState('oops');
-    addMsg('Não consegui abrir o professor ao vivo: '+String(error?.message||'Erro de conexão'),'bot');
+    phase='learning';
+    const hello='Oi! O professor está de volta. Pode falar pelo microfone ou escrever aqui embaixo que eu respondo e falo com você.';
+    addMsg(hello,'bot');
+    syncLiveUi();
+    await say(hello,'happy');
     return false;
   }
 }

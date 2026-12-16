@@ -2,5 +2,8 @@
   "private": true,
   "dependencies": {
     "@vercel/blob": "latest"
+  },
+  "scripts": {
+    "test": "node tests/professor-regressao.test.js"
   }
 }
