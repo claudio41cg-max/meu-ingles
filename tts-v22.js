@@ -7,7 +7,7 @@ window.MEU_INGLES_TTS_URL=TTS;
 const KEY='meuInglesStableV2';
 const MIN_API_GAP=150;
 const ENGLISH_VOICE='Achird';
-const REQUEST_TIMEOUT=10000;
+const REQUEST_TIMEOUT=5000; /* voz nunca muda: passou disso, cai para a voz do aparelho (sem fala duplicada: a requisição é abortada) */
 
 let audioCtx=null;
 let currentSource=null;
