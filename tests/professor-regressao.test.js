@@ -59,5 +59,6 @@ assert.ok(home.includes('INTELIGÊNCIA PRÓPRIA E IMPROVISO'), 'Professor Hard i
 assert.ok(home.includes('CONTEXTO ADULTO OBRIGATÓRIO'), 'Hard 18+ adulto autorizado a xingar');
 assert.ok(home.includes('PALAVRÃO É OBRIGATÓRIO'), 'Hard 18+ xinga de verdade');
 assert.ok(home.includes('COMANDOS DE ESCALADA'), 'Hard com repertório de bronca por erro seguido');
+assert.ok(home.includes('HISTÉRICA DE VERDADE'), 'Hard histérica gritando na repetição');
 console.log('professor-regressao: OK');
 })().catch(e=>{console.error(e);process.exit(1)});
