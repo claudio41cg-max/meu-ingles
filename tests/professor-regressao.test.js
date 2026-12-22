@@ -53,5 +53,6 @@ const read=f=>fs.readFileSync(path.join(root,f),'utf8');
   assert.ok(home.includes('sem rodeio, sem frescura e sem medir limite para xingar'), 'Professor Hard 18+ sem rodeios');
 assert.ok(home.includes('A irritação escala'), 'Professor Hard 18+ escala a irritação');
 assert.ok(home.includes('meuIngles.hard18Default.v1'), 'Professor Hard 18+ vira o padrão');
+assert.ok(home.includes('humor nasce do erro literal'), 'Professor Hard zoa o erro no contexto');
 console.log('professor-regressao: OK');
 })().catch(e=>{console.error(e);process.exit(1)});
