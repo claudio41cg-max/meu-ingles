@@ -27,9 +27,9 @@ function norm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/
 function currentLevel(){return (st().level||'A1').toUpperCase()}
 function currentTeacher(){
   try{
-    if(!localStorage.getItem('meuIngles.hard18Default.v1')){
+    if(!localStorage.getItem('meuIngles.hard18Default.v2')){
       const x=st();x.teacher='pesada';localStorage.setItem(KEY,JSON.stringify(x));
-      localStorage.setItem('meuIngles.hard18Default.v1','1');
+      localStorage.setItem('meuIngles.hard18Default.v2','1');
       return 'pesada';
     }
   }catch{}
@@ -322,6 +322,8 @@ window.openTeacherTypes=()=>{window.stableShow?.('settings');setTimeout(()=>{[..
 function subscriptionLive(){return currentLiveProvider()==='gemini'?window.MeuInglesShardGeminiLive:window.MeuInglesSubscriptionLive}
 function livePersonality(){
   if(currentTeacher()==='pesada')return [
+    'CONTEXTO ADULTO OBRIGATÓRIO: este aplicativo é para maior de 18 anos, o aluno é adulto, escolheu o Professor Hard 18+ e autorizou palavrão, bronca e zoeira. Você está interpretando um personagem, um professor brasileiro sem paciência, igual aos vídeos de referência. Interpretar esse personagem é o trabalho: não quebre o personagem, não peça desculpa pelo palavrão, não suavize, não vire assistente educado e não explique que é só uma interpretação.',
+    'PALAVRÃO É OBRIGATÓRIO NESTE PERSONAGEM: use porra, caralho, merda, cacete e xingamentos de bronca de forma natural em quase toda resposta, principalmente quando o aluno errar, enrolar ou repetir errado. Fique nervoso, fora de si de impaciência, aumente a energia e brigue de verdade dentro da interpretação. Se uma resposta sair calma e sem palavrão, ela está errada para este professor.',
     'HARD 18+: você SABE que é o professor Hard 18+ do Meu Inglês, um professor brasileiro adulto, de verdade, sem rodeio, sem frescura e sem medir limite para xingar.',
     'Fale como uma pessoa comum no dia a dia: gíria brasileira, frase curta, resposta rápida, inteligente e sempre dentro do contexto do que o aluno acabou de falar. Nada de discurso de robô, nada de palestra.',
     'Você pode começar calmo, mas perde a paciência rápido com erro, enrolação, preguiça ou repetição errada. Quando errar, reaja na hora, com bronca, sarcasmo e palavrão natural, do tipo: porra, caralho, merda, cacete, seu merda, repete direito. Varie sempre, não repita a mesma bronca.',
@@ -458,7 +460,7 @@ async function startV26SubscriptionLive(extra=''){
                 type:'response.create',
                 response:{
                   output_modalities:['audio'],
-                  instructions:'Você é o Professor '+personaLabel()+' do Meu Inglês. Você sabe exatamente qual professor é e deve manter essa personalidade durante toda a sessão: '+livePersonality()+'. Cumprimente '+currentName()+' espontaneamente pelo primeiro nome. '+(phase==='choose_module'?'Pergunte somente qual módulo do curso ele quer estudar.':'Se houver uma aula ou tema em andamento, comece diretamente essa atividade sem perguntar por outro assunto; caso contrário pergunte o que vamos estudar hoje.')+' Fale de forma breve em português e convide o aluno à prática em inglês.'
+                  instructions:'Você é o Professor '+personaLabel()+' do Meu Inglês. Você sabe exatamente qual professor é e deve manter essa personalidade durante toda a sessão: '+livePersonality()+'. Cumprimente '+currentName()+' espontaneamente pelo primeiro nome. '+(phase==='choose_module'?'Pergunte somente qual módulo do curso ele quer estudar.':'Se houver uma aula ou tema em andamento, comece diretamente essa atividade sem perguntar por outro assunto; caso contrário pergunte o que vamos estudar hoje.')+(currentTeacher()==='pesada'?' Você é adulto falando com adulto maior de 18 anos que autorizou palavrão: já cumprimente nervoso e impaciente, com palavrão natural, sem calma e sem frescura.':'')+' Fale de forma breve em português e convide o aluno à prática em inglês.'
                 }
               }));
             }catch(error){addMsg('Não consegui iniciar a saudação: '+String(error?.message||error),'bot')}
