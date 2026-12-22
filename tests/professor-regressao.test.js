@@ -55,5 +55,6 @@ assert.ok(home.includes('A irritação escala'), 'Professor Hard 18+ escala a ir
 assert.ok(home.includes('meuIngles.hard18Default.v1'), 'Professor Hard 18+ vira o padrão');
 assert.ok(home.includes('humor nasce do erro literal'), 'Professor Hard zoa o erro no contexto');
 assert.ok(home.includes('ENTREGA DA VOZ NO HARD'), 'Voz Hard rápida e impaciente');
+assert.ok(home.includes('INTELIGÊNCIA PRÓPRIA E IMPROVISO'), 'Professor Hard improvisa e zoa no contexto');
 console.log('professor-regressao: OK');
 })().catch(e=>{console.error(e);process.exit(1)});
