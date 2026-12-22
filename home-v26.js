@@ -364,6 +364,20 @@ function liveInstructions(extra=''){
   return base.join('\n');
 }
 
+
+function showLiveError(message){
+  let box=document.querySelector('#homeLiveError');
+  if(!box){
+    box=document.createElement('div');
+    box.id='homeLiveError';
+    box.setAttribute('role','alert');
+    box.style.cssText='position:fixed;left:14px;right:14px;bottom:92px;z-index:99998;padding:16px;border-radius:16px;background:#5b1220;color:#fff;font:700 17px/1.4 system-ui;box-shadow:0 12px 35px rgba(0,0,0,.45)';
+    document.body.appendChild(box);
+  }
+  box.textContent=String(message||'O professor ao vivo não conectou.');
+  box.style.display='block';
+}
+function hideLiveError(){const box=document.querySelector('#homeLiveError');if(box)box.style.display='none'}
 function syncLiveUi(){
   const live=subscriptionLive();
   const mic=document.querySelector('#homeChatMic');
@@ -377,6 +391,7 @@ async function startV26SubscriptionLive(extra=''){
   liveExtra=String(extra||liveExtra||'');
   if(!live?.start)throw new Error('GPT Live por assinatura indisponível.');
   setBusy(true);
+  hideLiveError();
   addMsg('🎙️ Conectando ao '+(currentLiveProvider()==='gemini'?'Gemini Live na ShardCloud':'GPT Live')+'...','bot');
   try{
     await live.start({
@@ -446,6 +461,7 @@ async function startV26SubscriptionLive(extra=''){
           setBusy(false);
           setLiveRobotImage(false);
           addMsg('Falha na conexão ao vivo: '+String(detail||'erro desconhecido'),'bot');
+          showLiveError('Professor ao vivo não conectou: '+String(detail||'erro desconhecido'));
           setRobotState('oops');
         }else if(name==='stopped'){
           setBusy(false);
@@ -464,6 +480,7 @@ async function startV26SubscriptionLive(extra=''){
     setBusy(false);
     phase='learning';
     addMsg('Não consegui ligar o professor ao vivo: '+String(error?.message||error),'bot');
+    showLiveError('Professor ao vivo não conectou: '+String(error?.message||error));
     syncLiveUi();
     setRobotState('oops');
     return false;
@@ -634,6 +651,10 @@ window.v26Mic=()=>{
   }
   if(live?.state?.starting)return;
   if(busy)return;
+  if(phase!=='idle'){
+    startV26SubscriptionLive(liveExtra);
+    return;
+  }
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){
     addMsg('O reconhecimento de voz não está disponível neste navegador. Você pode digitar normalmente.','bot');

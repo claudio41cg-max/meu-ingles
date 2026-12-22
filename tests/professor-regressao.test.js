@@ -34,11 +34,11 @@ const read=f=>fs.readFileSync(path.join(root,f),'utf8');
   assert.strictEqual(sandbox.window.meuInglesTurboBase,'https://professor-meuingles.shardweb.app');
   assert.strictEqual(await sandbox.window.meuInglesTurboAuth(),'token-teste');
 
-  // 2) Voz: timeout remoto curto (<=6s) + reserva do aparelho presente.
+  // 2) Voz: timeout remoto curto (<=6s), sem voz do Android.
   const tts=read('tts-v22.js');
   const timeout=Number(/REQUEST_TIMEOUT=(\d+)/.exec(tts)[1]);
   assert(timeout<=6000,'timeout da voz remota longo demais: '+timeout);
-  assert(tts.includes('playDeviceFallback'),'voz de reserva do aparelho sumiu');
+  assert(!tts.includes('SpeechSynthesisUtterance'),'voz do Android ainda pode falar nas aulas');
   assert(tts.includes('ctrl.abort()'),'requisição de voz tardia precisa ser abortada (sem fala duplicada)');
 
   // 3) Sem voz do Android e sem nome antigo S20 na tela inicial.
@@ -47,6 +47,8 @@ const read=f=>fs.readFileSync(path.join(root,f),'utf8');
   assert(!home.includes('GPT Live • S20'),'nome antigo S20 ainda aparece');
   assert(!home.includes('SpeechSynthesisUtterance'),'voz do Android ainda pode falar pelo professor');
   assert(home.includes('Não consegui ligar o professor ao vivo'),'erro do ao vivo precisa aparecer');
+  assert(home.includes('showLiveError'),'erro do ao vivo precisa aparecer grande na tela');
+  assert(home.includes('startV26SubscriptionLive(liveExtra)'),'microfone precisa religar o professor');
 
   console.log('professor-regressao: OK');
 })().catch(e=>{console.error(e);process.exit(1)});
