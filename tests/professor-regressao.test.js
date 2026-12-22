@@ -41,9 +41,12 @@ const read=f=>fs.readFileSync(path.join(root,f),'utf8');
   assert(tts.includes('playDeviceFallback'),'voz de reserva do aparelho sumiu');
   assert(tts.includes('ctrl.abort()'),'requisição de voz tardia precisa ser abortada (sem fala duplicada)');
 
-  // 3) Conversa da tela inicial tem reserva por turnos se o ao vivo cair.
+  // 3) Sem voz do Android e sem nome antigo S20 na tela inicial.
   const home=read('home-v26.js');
-  assert(home.includes('O professor está de volta'),'falta a reserva da conversa por microfone/texto');
+  assert(home.includes('GPT Live • ShardCloud'),'nome do professor não foi atualizado');
+  assert(!home.includes('GPT Live • S20'),'nome antigo S20 ainda aparece');
+  assert(!home.includes('SpeechSynthesisUtterance'),'voz do Android ainda pode falar pelo professor');
+  assert(home.includes('Não consegui ligar o professor ao vivo'),'erro do ao vivo precisa aparecer');
 
   console.log('professor-regressao: OK');
 })().catch(e=>{console.error(e);process.exit(1)});

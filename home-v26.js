@@ -237,20 +237,8 @@ async function say(text,emotion='neutral'){
  if(!text)return;
  setRobotState(emotion==='angry'?'angry':emotion==='oops'?'oops':emotion==='happy'?'happy':'speaking');
  try{
-   window.stopGeminiTTS?.();
    window.speechSynthesis?.cancel?.();
-   if('speechSynthesis' in window){
-     await new Promise(resolve=>{
-       const u=new SpeechSynthesisUtterance(String(text));
-       u.lang='pt-BR';
-       u.rate=1;
-       let done=false;const finish=()=>{if(!done){done=true;resolve()}};
-       u.onend=finish;
-       u.onerror=finish;
-       setTimeout(finish,Math.max(6000,Math.min(30000,String(text).length*180+2000)));
-       window.speechSynthesis.speak(u);
-     });
-   }
+   if(typeof window.geminiSpeak==='function')await window.geminiSpeak(String(text),'pt-BR',currentVoice());
  }catch{}
  setRobotState('');
 }
@@ -283,10 +271,10 @@ function render(){
  <div class="homeConversationProvider" style="margin:12px 0;padding:11px 13px;border:1px solid rgba(111,180,235,.38);border-radius:14px;background:rgba(16,38,60,.72);color:#dceeff" onclick="event.stopPropagation()">
    <label style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px;font-weight:700">Professor ao vivo
    <select id="homeLiveProvider" style="min-width:190px;max-width:100%;border-radius:9px;padding:9px;background:#102c4b;color:white;border:1px solid #416a8d" onchange="changeV26LiveProvider(this.value)">
-    <option value="gpt" ${currentLiveProvider()==="gpt"?"selected":""}>GPT Live • S20</option>
+    <option value="gpt" ${currentLiveProvider()==="gpt"?"selected":""}>GPT Live • ShardCloud</option>
     <option value="gemini" ${currentLiveProvider()==="gemini"?"selected":""}>Gemini Live • ShardCloud</option>
    </select></label>
-   <small style="display:block;margin-top:6px;color:#bbccde">${currentLiveProvider()==="gemini"?"Usa créditos Google. Senha exclusiva solicitada ao conectar. Limite de 2 minutos por sessão.":"Mantém a conexão GPT já configurada no S20."}</small>
+   <small style="display:block;margin-top:6px;color:#bbccde">${currentLiveProvider()==="gemini"?"Usa créditos Google. Senha exclusiva solicitada ao conectar. Limite de 2 minutos por sessão.":"Professor GPT ao vivo no servidor novo da ShardCloud."}</small>
  </div>
  <div class="homeConversationChoices">
    <button class="homeConversationChoice methodsCard" data-v26mode="methods" onclick="openMethodsRobot(event)">${exploreVisual()}<span class="choiceCopy"><b>Explorar temas</b><small>Escolha um tema entre família, viagens, comida, hotel e muito mais.</small></span>${aiMark()}</button>
@@ -475,10 +463,9 @@ async function startV26SubscriptionLive(extra=''){
        por turnos (microfone ou texto -> cérebro online -> voz), sem login. */
     setBusy(false);
     phase='learning';
-    const hello='Oi! O professor está de volta. Pode falar pelo microfone ou escrever aqui embaixo que eu respondo e falo com você.';
-    addMsg(hello,'bot');
+    addMsg('Não consegui ligar o professor ao vivo: '+String(error?.message||error),'bot');
     syncLiveUi();
-    await say(hello,'happy');
+    setRobotState('oops');
     return false;
   }
 }
