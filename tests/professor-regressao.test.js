@@ -50,5 +50,8 @@ const read=f=>fs.readFileSync(path.join(root,f),'utf8');
   assert(home.includes('showLiveError'),'erro do ao vivo precisa aparecer grande na tela');
   assert(home.includes('startV26SubscriptionLive(liveExtra)'),'microfone precisa religar o professor');
 
-  console.log('professor-regressao: OK');
+  assert.ok(home.includes('sem rodeio, sem frescura e sem medir limite para xingar'), 'Professor Hard 18+ sem rodeios');
+assert.ok(home.includes('A irritação escala'), 'Professor Hard 18+ escala a irritação');
+assert.ok(home.includes('meuIngles.hard18Default.v1'), 'Professor Hard 18+ vira o padrão');
+console.log('professor-regressao: OK');
 })().catch(e=>{console.error(e);process.exit(1)});

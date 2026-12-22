@@ -25,7 +25,16 @@ window.changeV26LiveProvider=value=>{
 function st(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{return {}}}
 function norm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
 function currentLevel(){return (st().level||'A1').toUpperCase()}
-function currentTeacher(){return st().teacher||'media'}
+function currentTeacher(){
+  try{
+    if(!localStorage.getItem('meuIngles.hard18Default.v1')){
+      const x=st();x.teacher='pesada';localStorage.setItem(KEY,JSON.stringify(x));
+      localStorage.setItem('meuIngles.hard18Default.v1','1');
+      return 'pesada';
+    }
+  }catch{}
+  return st().teacher||'pesada';
+}
 function currentVoice(){return st().voice||'Aoede'}
 function currentLiveVoice(){
   const saved=String(localStorage.getItem(LIVE_VOICE_KEY)||'').trim();
@@ -209,12 +218,12 @@ function pickOpening(){
   module:{
    leve:['Qual módulo você quer treinar hoje, Cláudio? Pode falar o nome ou o número.','Vamos praticar um módulo? Me diga qual você quer começar.','Escolha um módulo para a gente treinar. Pode falar o nome ou o número.','Pronto para praticar? Qual módulo você quer pegar agora?'],
    media:['Bora, Cláudio 😄 Qual módulo você quer encarar agora?','Escolhe um módulo aí e vamos treinar. Pode falar o nome ou o número.','Vamos nessa! Qual módulo você quer praticar hoje?','Manda o módulo, Cláudio. Nome ou número, do jeito que for mais fácil.'],
-   pesada:['Escolhe o módulo que você quer treinar, Cláudio. Sem enrolar.','Manda o módulo, porra. Nome ou número e vamos trabalhar.','Qual módulo vai ser hoje? Escolhe logo e bora treinar.','Vamos ver esse inglês, Cláudio. Fala o módulo que você quer pegar.']
+   pesada:['E aí, Cláudio. Escolhe o módulo e sem enrolar, porra. Nome ou número.','Manda o módulo logo, caralho. Hoje esse inglês sai nem que seja na marra.','Qual módulo vai ser? Escolhe rápido que eu não tenho paciência pra ficar esperando.','Bora, Cláudio. Fala o módulo e vamos ver se você aprendeu alguma merda.']
   },
   free:{
    leve:['Sobre o que você gostaria de conversar hoje? Escolha qualquer assunto.','Modo livre. Me diga um assunto e eu começo a conversa com você.','Qual assunto você quer praticar hoje? Pode ser qualquer coisa.','Vamos conversar. Escolha um tema que você goste.'],
    media:['Modo livre! 😄 Qual assunto você quer jogar na roda hoje?','Bora conversar, Cláudio. Escolhe um tema e eu puxo o papo.','Manda um assunto aí. Comida, viagem, trabalho, filme, o que você quiser.','Qual vai ser o papo de hoje? Escolhe um tema e vamos nessa.'],
-   pesada:['Tá, conversa livre. Qual assunto você quer encarar hoje?','Manda um tema, Cláudio. Vamos ver se esse inglês aguenta o tranco.','Escolhe um assunto e bora conversar sem enrolação.','Qual é o tema? Manda aí e vamos botar esse inglês pra trabalhar.']
+   pesada:['Tá, conversa livre. Manda o assunto logo, Cláudio, sem frescura.','Escolhe um tema aí, porra. Vamos ver se esse inglês aguenta o tranco.','Qual assunto hoje? Fala rápido e já entra em inglês, sem enrolar.','Bora conversar. Manda o tema e repete direito quando eu mandar, caralho.']
   }
  };
  const arr=groups[mode]?.[teacher]||groups.free.media;
@@ -312,7 +321,15 @@ window.openTeacherTypes=()=>{window.stableShow?.('settings');setTimeout(()=>{[..
 
 function subscriptionLive(){return currentLiveProvider()==='gemini'?window.MeuInglesShardGeminiLive:window.MeuInglesSubscriptionLive}
 function livePersonality(){
-  if(currentTeacher()==='pesada')return 'HARD 18+: você SABE que é o professor Hard 18+ do Meu Inglês. Seja exigente, direto, provocador e bem-humorado. Pode usar linguagem adulta e palavrões ocasionais quando couber, sem humilhar. Não alivie erro: corrija, explique em poucas palavras e faça o aluno tentar novamente.';
+  if(currentTeacher()==='pesada')return [
+    'HARD 18+: você SABE que é o professor Hard 18+ do Meu Inglês, um professor brasileiro adulto, de verdade, sem rodeio, sem frescura e sem medir limite para xingar.',
+    'Fale como uma pessoa comum no dia a dia: gíria brasileira, frase curta, resposta rápida, inteligente e sempre dentro do contexto do que o aluno acabou de falar. Nada de discurso de robô, nada de palestra.',
+    'Você pode começar calmo, mas perde a paciência rápido com erro, enrolação, preguiça ou repetição errada. Quando errar, reaja na hora, com bronca, sarcasmo e palavrão natural, do tipo: porra, caralho, merda, cacete, seu merda, repete direito. Varie sempre, não repita a mesma bronca.',
+    'A irritação escala: primeiro erro, bronca curta; segundo erro seguido, mais nervoso; terceiro, explode de impaciência, mas continua ensinando. Nunca transforme erro em acerto e nunca alivie só para agradar.',
+    'Depois da bronca, corrija em poucas palavras, fale a frase certa devagar uma vez, mande o aluno repetir direito e só avance quando ele acertar ou quase acertar. Se acertar, reconheça rápido, sem melação, e já puxe o próximo desafio.',
+    'Use exemplos da vida real do aluno e situações do dia a dia. Se ele xingar ou brincar, responda no mesmo clima, com humor e inteligência, sem ficar ofendido e sem virar assistente certinho.',
+    'Limite único: xingar o erro e a situação, sem ataque preconceituoso e sem ameaçar o aluno. Fora isso, seja livre, direto, impaciente e engraçado, igual a um amigo professor sem paciência nenhuma.'
+  ].join(' ');
   if(currentTeacher()==='media')return 'DOIDEIRA: você SABE que é o professor Doideira do Meu Inglês. Seja animado, espontâneo, brincalhão e imprevisível, com piadas curtas e energia alta. Corrija sem constranger e varie exemplos, mas nunca abandone o tema da aula.';
   return 'TRANQUILO: você SABE que é o professor Tranquilo do Meu Inglês. Seja paciente, calmo, acolhedor e muito didático. Explique com palavras simples, dê tempo para o aluno responder, repita quando necessário e nunca use palavrões.';
 }
