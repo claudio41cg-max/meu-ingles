@@ -1,7 +1,6 @@
 'use strict';
-/* Regressão "professor de volta": a conversa não pode voltar a depender do
-   servidor antigo (Railway/Turbo) nem de login, e a voz remota precisa de
-   timeout curto para cair na voz do aparelho sem ficar muda. */
+/* Regressão do professor: esfera ligada ao servidor novo na ShardCloud,
+   conversa por turnos de reserva e voz remota com timeout curto. */
 const assert=require('assert');
 const fs=require('fs');
 const path=require('path');
@@ -10,15 +9,16 @@ const root=path.join(__dirname,'..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 
 (async()=>{
-  // 1) Ponte do professor chama o cérebro vivo, sem Railway/login/senha.
+  // 1) Esfera aponta para a ShardCloud; turnos continuam no Netlify.
   const bridge=read('gpt-bridge-s20-v2.js');
-  const bridgeCode=bridge.replace(/\/\*[\s\S]*?\*\//g,'');
-  assert(!/railway|panel-login|gptTurboPass|__turbo/i.test(bridgeCode),'ponte ainda depende do servidor antigo/login');
-  assert(bridge.includes('meu-ingles-claudio.netlify.app/api/groq-chat'),'ponte não aponta para o cérebro vivo');
+  assert(!/railway/i.test(bridge),'ponte ainda depende do Railway');
+  assert(bridge.includes('https://professor-meuingles.shardweb.app'),'esfera não aponta para a ShardCloud');
+  assert(bridge.includes('meu-ingles-claudio.netlify.app/api/groq-chat'),'reserva por turnos sumiu');
 
   let called=null;
   const sandbox={
     window:{},
+    localStorage:{getItem:()=>'token-teste',setItem:()=>{},removeItem:()=>{}},
     AbortController,
     setTimeout,clearTimeout,
     fetch:async(url,init)=>{
@@ -31,8 +31,8 @@ const read=f=>fs.readFileSync(path.join(root,f),'utf8');
   assert.strictEqual(called.url,'https://meu-ingles-claudio.netlify.app/api/groq-chat');
   assert.strictEqual(reply.reply_pt,'Olá!');
   assert.strictEqual(reply.reply_en,'Hello!');
-  // Ao vivo antigo falha rápido, sem tela de login.
-  await assert.rejects(()=>sandbox.window.meuInglesTurboAuth());
+  assert.strictEqual(sandbox.window.meuInglesTurboBase,'https://professor-meuingles.shardweb.app');
+  assert.strictEqual(await sandbox.window.meuInglesTurboAuth(),'token-teste');
 
   // 2) Voz: timeout remoto curto (<=6s) + reserva do aparelho presente.
   const tts=read('tts-v22.js');
