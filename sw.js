@@ -1,4 +1,4 @@
-const CACHE_NAME='meu-ingles-pwa-v24';
+const CACHE_NAME='meu-ingles-pwa-v25';
 const APP_SHELL=[
   './',
   './index.html',
@@ -10,7 +10,7 @@ const APP_SHELL=[
   './stable.js?v=17',
   './a1-v15.js?v=34',
   './tts-v22.js?v=26',
-  './home-v26.js?v=47',
+  './home-v26.js?v=48',
   './gemini-shardcloud-live-v1.js?v=1'
 ];
 
