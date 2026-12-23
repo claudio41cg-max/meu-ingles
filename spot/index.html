@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>Spot do Claudio</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#0b1220;--card:#141e33;--card2:#1a2745;--txt:#f2f6ff;--mut:#9db1d6;--acc:#ffb300;--acc2:#ff5722;--ok:#2ee66b;--line:#26365e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:linear-gradient(180deg,#0b1220,#0e1830 40%,#0b1220);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:110px}
+header{position:sticky;top:0;z-index:10;background:rgba(11,18,32,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;gap:10px}
+.logo{font-size:22px;font-weight:900;letter-spacing:.3px}.logo span{color:var(--acc)}
+nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+nav a{color:var(--mut);text-decoration:none;font-size:13px;font-weight:700;padding:7px 10px;border:1px solid var(--line);border-radius:999px}
+nav a:active{background:var(--card2);color:var(--txt)}
+main{max-width:760px;margin:0 auto;padding:14px}
+.hero{text-align:center;padding:18px 6px 6px}
+.hero h1{font-size:28px;line-height:1.15}.hero h1 span{color:var(--acc)}
+.hero p{color:var(--mut);margin-top:8px;font-size:15px}
+section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:16px 0;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+h2{font-size:20px;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.num{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#1a1000;width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:900;flex:none}
+.sub{color:var(--mut);font-size:14px;margin-bottom:14px}
+textarea{width:100%;min-height:130px;background:#0d1730;color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:17px;line-height:1.45;resize:vertical}
+textarea:focus{outline:2px solid var(--acc)}
+.meters{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.meter{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--mut)}
+.meter b{color:var(--txt);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{background:var(--card2);border:2px solid var(--line);border-radius:16px;padding:13px;cursor:pointer;text-align:left;color:var(--txt);font:inherit;width:100%}
+.card:active{transform:scale(.98)}
+.card.sel{border-color:var(--acc);background:#24335c;box-shadow:0 0 0 2px rgba(255,179,0,.25)}
+.card .t{font-weight:800;font-size:15px;line-height:1.25}
+.card .d{color:var(--mut);font-size:12.5px;margin-top:4px;line-height:1.35}
+.play{margin-top:10px;background:#0d1730;border:1px solid var(--line);color:var(--acc);border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px;cursor:pointer}
+.play:disabled{opacity:.45;color:var(--mut)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{background:var(--card2);border:2px solid var(--line);color:var(--txt);border-radius:999px;padding:10px 16px;font-weight:800;font-size:14px;cursor:pointer}
+.chip.sel{border-color:var(--acc);background:#24335c}
+.suggest{background:#10251a;border:1px solid #1f5c3a;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;margin-top:12px;display:none}
+.suggest b{color:var(--ok)}
+select,input[type=range]{width:100%}
+select{background:#0d1730;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:13px;font-size:15px;margin:6px 0 14px}
+label{font-weight:800;font-size:14px;display:block;margin-top:8px}
+.big{width:100%;border:0;border-radius:16px;padding:18px;font-size:18px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#1a1000;margin-top:14px}
+.big:disabled{opacity:.5}
+.big2{background:var(--card2);color:var(--txt);border:2px solid var(--line)}
+.status{margin-top:12px;font-size:14px;color:var(--mut);line-height:1.5;white-space:pre-line}
+.status.err{color:#ff8a80}
+audio{width:100%;margin-top:12px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+small.note{color:var(--mut);display:block;margin-top:10px;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🎙️ Spot <span>do Claudio</span></div>
+  <nav>
+    <a href="#texto">Texto</a><a href="#voz">Voz</a><a href="#tema">Tema</a><a href="#trilha">Trilha</a><a href="#final">Finalizar</a>
+  </nav>
+</header>
+<main>
+  <div class="hero">
+    <h1>Propaganda pronta <span>em 1 minuto</span></h1>
+    <p>Escreve, escolhe a voz e o ritmo, e baixa o áudio. Vai descendo e concluindo.</p>
+  </div>
+
+  <section id="texto">
+    <h2><span class="num">1</span> Escreva o comercial</h2>
+    <p class="sub">Do jeito que o locutor vai falar. Preço, endereço e horário ajudam a vender.</p>
+    <textarea id="txt" placeholder="Ex.: Atenção, Paciência! É hoje na Peixaria Gálatas: sardinha, corvina e camarão fresquinhos, com preço bom de verdade. Estrada de Paciência, aberta das 8 às 17. Vem pra cá!"></textarea>
+    <div class="meters">
+      <div class="meter">⏱️ Duração estimada<br><b id="mSeg">0 segundos</b></div>
+      <div class="meter">🪙 Custo estimado<br><b id="mCusto">R$ 0,00</b></div>
+      <div class="meter">🎧 Gerações grátis/dia<br><b>10</b></div>
+    </div>
+  </section>
+
+  <section id="voz">
+    <h2><span class="num">2</span> Escolha o locutor</h2>
+    <p class="sub">Toque em ▶ Ouvir pra conhecer a voz. Toque no cartão pra escolher. Depois gere e, se quiser, troque de voz e teste de novo.</p>
+    <div class="grid" id="vozes"></div>
+    <button class="big" id="btnGerar">🎙️ Gerar a locução</button>
+    <div class="status" id="stVoz"></div>
+    <audio id="playerVoz" controls style="display:none"></audio>
+  </section>
+
+  <section id="tema">
+    <h2><span class="num">3</span> Escolha o tema</h2>
+    <p class="sub">Cada tema já vem com ritmo, trilha e efeitos indicados. Você pode trocar tudo depois.</p>
+    <div class="chips" id="temas"></div>
+    <div class="suggest" id="sugestao"></div>
+  </section>
+
+  <section id="trilha">
+    <h2><span class="num">4</span> Trilha, vinheta e efeitos</h2>
+    <p class="sub">Trilhas próprias prontas. Vinhetas e efeitos do seu pack entram em breve. Toque em ▶ pra ouvir antes.</p>
+    <label>🎵 Trilha de fundo</label>
+    <div class="row"><select id="selTrilha"></select><button class="play" id="playTrilha" style="flex:0 0 92px;margin:6px 0 14px">▶ Ouvir</button></div>
+    <label>📣 Vinheta de abertura</label>
+    <div class="row"><select id="selVinheta"></select><button class="play" id="playVinheta" style="flex:0 0 92px;margin:6px 0 14px">▶ Ouvir</button></div>
+    <label>✨ Efeito de fechamento</label>
+    <div class="row"><select id="selEfeito"></select><button class="play" id="playEfeito" style="flex:0 0 92px;margin:6px 0 14px">▶ Ouvir</button></div>
+    <audio id="playerPreview" controls style="display:none"></audio>
+  </section>
+
+  <section id="final">
+    <h2><span class="num">5</span> Mixagem e finalizar</h2>
+    <p class="sub">A música abaixa sozinha embaixo da voz. Ajuste se quiser e gere o áudio final.</p>
+    <label>Volume da trilha embaixo da voz: <span id="volLbl">25%</span></label>
+    <input type="range" id="volTrilha" min="0" max="70" value="25">
+    <label><input type="checkbox" id="usaVinheta" checked style="width:auto"> Vinheta na abertura</label>
+    <label><input type="checkbox" id="usaEfeito" checked style="width:auto"> Efeito no fechamento</label>
+    <button class="big" id="btnMix">🔊 Gerar propaganda final</button>
+    <div class="status" id="stMix"></div>
+    <audio id="playerFinal" controls style="display:none"></audio>
+    <a id="btnBaixar" class="big big2" style="display:none;text-align:center;text-decoration:none" download="propaganda.wav">⬇️ Baixar a propaganda</a>
+    <small class="note">Na v1 o arquivo final sai em WAV (qualidade máxima, toca em qualquer lugar). MP3 entra na próxima versão.</small>
+  </section>
+</main>
+<script src="catalogo-pack.js"></script>
+<script src="audios1.js"></script>
+<script src="audios2.js"></script>
+<script src="audios3.js"></script>
+<script src="audios4.js"></script>
+<script src="audios5.js"></script>
+<script src="audios6.js"></script>
+<script src="audios7.js"></script>
+<script src="audios8.js"></script>
+<script src="audios9.js"></script>
+<script src="audios10.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const VOZES=[
+ {id:'voice_r5fer4fx0i10',nome:'Carro de Som Grave Emoção',desc:'A favorita: grave, potente e emocionada',amostra:'amostras/voz-custom-carro-de-som-grave-emocao-2026-12-22.mp3',fav:1},
+ {id:'voice_t7zxy43vjqre',nome:'Carro de Som Clássico',desc:'Locutor de rua tradicional',amostra:'amostras/voz-custom-carro-de-som-2026-12-22.mp3'},
+ {id:'voice_3sg20820bdl2',nome:'Carro de Som Grave',desc:'Clássico bem mais grave',amostra:'amostras/voz-custom-carro-de-som-grave-2026-12-22.mp3'},
+ {id:'voice_temxcuqm2vup',nome:'Locutor Master Varejo',desc:'Grave, potente e animado',amostra:'amostras/voz-custom-locutor-master-varejo-2026-12-22.mp3'},
+ {id:'voice_ei6uu8b0r3d0',nome:'Narrador Comercial Forte',desc:'Narrador forte e claro',amostra:'amostras/voz-custom-narrador-comercial-2026-12-22.mp3'},
+ {id:'voice_f5hruqwghtou',nome:'Varejo Explosivo Feirão',desc:'Energia de feirão',amostra:'amostras/voz-custom-varejo-explosivo-2026-12-22.mp3'},
+ {id:'voice_9q520nbcyd5a',nome:'Liquidação Feirão',desc:'Gritando oferta com alegria',amostra:'amostras/voz-custom-liquidacao-feirao-2026-12-22.mp3'},
+ {id:'voice_9s5o7nvi50mc',nome:'Grave de Impacto',desc:'Voz de cinema, impacto',amostra:'amostras/voz-custom-grave-impacto-2026-12-22.mp3'},
+ {id:'voice_izg8l7ct09ue',nome:'Varejo Dinâmico Jovem',desc:'Jovem, rápido e moderno',amostra:'amostras/voz-custom-varejo-dinamico-jovem-2026-12-22.mp3'},
+ {id:'voice_51smjg34oi50',nome:'Locutora Animada',desc:'Feminina animada de varejo',amostra:'amostras/voz-custom-locutora-varejo-2026-12-22.mp3'},
+ {id:'voice_cmrnsln0obtr',nome:'Locutora Forte',desc:'Feminina forte e comandando',amostra:'amostras/voz-custom-locutora-forte-varejo-2026-12-22.mp3'},
+ {id:'voice_j4417mq3dyue',nome:'FM Popular Maduro',desc:'Locutor de FM popular',amostra:null},
+ {id:'voice_v8lhofqitzyj',nome:'Voz de Respeito',desc:'Institucional, autoridade',amostra:null},
+ {id:'voice_5x0fghdxo8cu',nome:'Clássico Popular',desc:'Tradição do carro de som',amostra:null},
+ {id:'voice_g6iga0z753bq',nome:'Super Promoções',desc:'Explosão de desconto',amostra:null},
+ {id:'voice_wjsghwud6mf4',nome:'Chamadas de Impacto',desc:'Frases curtas de impacto',amostra:null},
+];
+const TRILHAS_PROPRIAS=[
+ {name:'Comercial Animada Varejo (própria)',file:'trilhas/trilha-propria-comercial-animada-varejo-2026-12-22.mp3'},
+ {name:'Chamada Carro de Som (própria)',file:'trilhas/trilha-propria-chamada-carro-de-som-2026-12-22.mp3'},
+ {name:'Alegre Samba-Pop (própria)',file:'trilhas/trilha-propria-alegre-samba-pop-2026-12-22.mp3'},
+ {name:'Institucional Clássica (própria)',file:'trilhas/trilha-propria-institucional-classica-2026-12-22.mp3'},
+];
+const pack=window.CATALOGO_PACK||[];
+const TEMAS=[
+ {nome:'🚗 Carro de som',voz:'voice_r5fer4fx0i10',trilha:'Chamada Carro de Som',vinheta:'Aumente o volume',efeito:'apito',dica:'Voz grave com emoção, fanfarra de rua e vinheta de abertura chamando o bairro.'},
+ {nome:'🛒 Supermercado',voz:'voice_f5hruqwghtou',trilha:'Comercial Animada',vinheta:'TODO MUNDO OUVE',efeito:'uau',dica:'Feirão explosivo pra preço e oferta do dia.'},
+ {nome:'👕 Loja / Varejo',voz:'voice_temxcuqm2vup',trilha:'Comercial Animada',vinheta:'LANÇAMENTO',efeito:'uepa',dica:'Locutor master com trilha comercial animada.'},
+ {nome:'🎉 Promoção',voz:'voice_g6iga0z753bq',trilha:'Alegre Samba-Pop',vinheta:'A festa',efeito:'uau',dica:'Super promoções com ritmo alegre.'},
+ {nome:'🎄 Natal',voz:'voice_5x0fghdxo8cu',trilha:'natal',vinheta:'natal',efeito:'natal',dica:'Ritmo natalino; trilha de Natal do pack em breve.'},
+ {nome:'🏛️ Institucional',voz:'voice_v8lhofqitzyj',trilha:'Institucional Clássica',vinheta:'O som da cidade',efeito:'',dica:'Voz de respeito, trilha clássica, sem gritaria.'},
+];
+let vozSel=VOZES[0], vozBlob=null, temaSel=null;
+
+// medidores: ~2,6 palavras/seg no ritmo de locutor; custo pago ~R$0,0008/s (contador)
+function atualizarMedidores(){
+  const palavras=$('txt').value.trim().split(/\s+/).filter(Boolean).length;
+  const seg=palavras?Math.max(3,Math.round(palavras/2.6)):0;
+  $('mSeg').textContent=seg+' segundos';
+  $('mCusto').textContent='R$ '+(seg*0.0008).toFixed(2).replace('.',',')+' (no grátis: R$ 0)';
+}
+$('txt').addEventListener('input',atualizarMedidores);
+
+// vozes
+const gridV=$('vozes');
+VOZES.forEach(v=>{
+  const b=document.createElement('button');b.className='card'+(v===vozSel?' sel':'');
+  b.innerHTML=`<div class="t">${v.fav?'⭐ ':''}${v.nome}</div><div class="d">${v.desc}</div>`+
+    (v.amostra?`<span class="play" data-play="${v.amostra}">▶ Ouvir</span>`:`<span class="play" style="opacity:.6">amostra amanhã</span>`);
+  b.onclick=e=>{
+    if(e.target.dataset.play){e.stopPropagation();preview(e.target.dataset.play);return;}
+    vozSel=v;document.querySelectorAll('#vozes .card').forEach(c=>c.classList.remove('sel'));b.classList.add('sel');
+    $('stVoz').textContent='Locutor escolhido: '+v.nome+'. Agora aperte “Gerar a locução”.';
+  };
+  gridV.appendChild(b);
+});
+function resolverAudio(src){return (window.AUDIOS&&window.AUDIOS[src])||encodeURI(src);}
+function preview(src){const p=$('playerPreview');p.src=resolverAudio(src);p.style.display='block';p.play().catch(()=>{});}
+
+// gerar locução no servidor dele (chave fica no servidor; nenhum segredo aqui)
+$('btnGerar').onclick=async()=>{
+  const texto=$('txt').value.trim();
+  if(!texto){$('stVoz').textContent='Escreva o comercial no passo 1 primeiro.';$('stVoz').className='status err';return;}
+  $('btnGerar').disabled=true;$('stVoz').className='status';$('stVoz').textContent='Gerando com '+vozSel.nome+'...';
+  try{
+    const r=await fetch('https://meu-ingles-livid.vercel.app/api/gemini-tts',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({text:texto,voice:vozSel.id,lang:'pt-BR',style:'Locutor brasileiro de propaganda: potente, forte, animado, ritmo rápido e marcado, muita emoção, ênfase nas ofertas. Nunca calmo, lento ou macio.'})});
+    const data=await r.json().catch(()=>({}));
+    if(!r.ok||!data.audio) throw new Error(data.message||data.error||('erro '+r.status));
+    vozBlob=base64ToBlob(data.audio,data.mime||'audio/wav');
+    const p=$('playerVoz');p.src=URL.createObjectURL(vozBlob);p.style.display='block';p.play().catch(()=>{});
+    $('stVoz').textContent='✅ Locução pronta! Ouça, troque de voz se quiser testar outra, e desça pro tema e trilha.';
+  }catch(e){
+    $('stVoz').className='status err';
+    $('stVoz').textContent='Não consegui gerar agora ('+e.message+'). Se a cota grátis do dia acabou, renova de madrugada. '+
+      'Obs.: o servidor só aceita gerar quando o aplicativo está no endereço oficial dele (github.io).';
+  }finally{$('btnGerar').disabled=false;}
+};
+function base64ToBlob(b64,mime){const bin=atob(b64);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type:mime});}
+
+// catálogos
+function encherSelect(sel,itens,vazio){
+  sel.innerHTML='';
+  if(vazio){const o=document.createElement('option');o.value='';o.textContent=vazio;sel.appendChild(o);}
+  itens.forEach(it=>{const o=document.createElement('option');o.value=it.file;o.textContent=it.name+(it.dur?` (${Math.round(it.dur)}s)`:'');sel.appendChild(o);});
+}
+encherSelect($('selTrilha'),[...TRILHAS_PROPRIAS,...pack.filter(x=>x.cat==='trilhas'||x.cat==='natal')]);
+encherSelect($('selVinheta'),pack.filter(x=>x.cat==='vinhetas'||x.cat==='natal'),'Sem vinheta');
+encherSelect($('selEfeito'),pack.filter(x=>x.cat==='efeitos'||x.cat==='natal'),'Sem efeito');
+$('playTrilha').onclick=()=>preview($('selTrilha').value);
+$('playVinheta').onclick=()=>$('selVinheta').value&&preview($('selVinheta').value);
+$('playEfeito').onclick=()=>$('selEfeito').value&&preview($('selEfeito').value);
+function escolherPorTrecho(sel,trecho){
+  if(!trecho)return false;
+  const t=trecho.toLowerCase();
+  for(const o of sel.options){if(o.textContent.toLowerCase().includes(t)){sel.value=o.value;return true;}}
+  return false;
+}
+
+// temas
+const boxT=$('temas');
+TEMAS.forEach(t=>{
+  const b=document.createElement('button');b.className='chip';b.textContent=t.nome;
+  b.onclick=()=>{
+    temaSel=t;document.querySelectorAll('#temas .chip').forEach(c=>c.classList.remove('sel'));b.classList.add('sel');
+    const v=VOZES.find(x=>x.id===t.voz);if(v){vozSel=v;document.querySelectorAll('#vozes .card').forEach((c,i)=>c.classList.toggle('sel',VOZES[i]===v));}
+    escolherPorTrecho($('selTrilha'),t.trilha);escolherPorTrecho($('selVinheta'),t.vinheta);escolherPorTrecho($('selEfeito'),t.efeito);
+    const s=$('sugestao');s.style.display='block';
+    s.innerHTML=`<b>Indicação do tema ${t.nome}:</b> ${t.dica}<br>Locutor, trilha, vinheta e efeito já foram marcados pra você — troque o que quiser nos passos 2 e 4.`;
+  };
+  boxT.appendChild(b);
+});
+
+// mixagem no navegador
+$('volTrilha').oninput=e=>$('volLbl').textContent=e.target.value+'%';
+async function decode(ctx,src){
+  const buf=src instanceof Blob?await src.arrayBuffer():await (await fetch(resolverAudio(src))).arrayBuffer();
+  return ctx.decodeAudioData(buf);
+}
+$('btnMix').onclick=async()=>{
+  if(!vozBlob){$('stMix').className='status err';$('stMix').textContent='Gere a locução no passo 2 primeiro.';return;}
+  $('btnMix').disabled=true;$('stMix').className='status';$('stMix').textContent='Mixando...';
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;const tmp=new AC();
+    const voz=await decode(tmp,vozBlob);
+    const trilha=await decode(tmp,$('selTrilha').value);
+    const vin=$('usaVinheta').checked&&$('selVinheta').value?await decode(tmp,$('selVinheta').value):null;
+    const efe=$('usaEfeito').checked&&$('selEfeito').value?await decode(tmp,$('selEfeito').value):null;
+    const abertura=vin?Math.min(vin.duration,4):1.2;
+    const total=abertura+voz.duration+2.2;
+    const off=new OfflineAudioContext(2,Math.ceil(total*44100),44100);
+    // trilha em loop com ducking
+    const srcT=off.createBufferSource();srcT.buffer=trilha;srcT.loop=true;
+    const gT=off.createGain();const vol=Number($('volTrilha').value)/100;
+    gT.gain.setValueAtTime(0.85,0);
+    gT.gain.linearRampToValueAtTime(vol,abertura+0.15);
+    gT.gain.setValueAtTime(vol,abertura+voz.duration);
+    gT.gain.linearRampToValueAtTime(0.85,abertura+voz.duration+0.4);
+    gT.gain.linearRampToValueAtTime(0.0001,total-0.05);
+    srcT.connect(gT).connect(off.destination);srcT.start(0);srcT.stop(total);
+    if(vin){const s=off.createBufferSource();s.buffer=vin;const g=off.createGain();g.gain.value=0.9;s.connect(g).connect(off.destination);s.start(0);}
+    const srcV=off.createBufferSource();srcV.buffer=voz;const gV=off.createGain();gV.gain.value=1.0;
+    srcV.connect(gV).connect(off.destination);srcV.start(abertura);
+    if(efe){const s=off.createBufferSource();s.buffer=efe;const g=off.createGain();g.gain.value=0.9;s.connect(g).connect(off.destination);s.start(abertura+voz.duration+0.25);}
+    const rendered=await off.startRendering();
+    const blob=bufferToWav(rendered);
+    const url=URL.createObjectURL(blob);
+    const p=$('playerFinal');p.src=url;p.style.display='block';p.play().catch(()=>{});
+    const a=$('btnBaixar');a.href=url;a.style.display='block';
+    $('stMix').textContent='✅ Propaganda pronta ('+Math.round(total)+' segundos)! Ouça e baixe pra tocar no carro de som ou mandar no WhatsApp.';
+  }catch(e){$('stMix').className='status err';$('stMix').textContent='Erro na mixagem: '+e.message;}
+  finally{$('btnMix').disabled=false;}
+};
+function bufferToWav(buffer){
+  const ch=2,len=buffer.length*ch*2+44,ab=new ArrayBuffer(len),v=new DataView(ab);
+  const wstr=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
+  wstr(0,'RIFF');v.setUint32(4,len-8,true);wstr(8,'WAVEfmt ');v.setUint32(16,16,true);
+  v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,44100,true);
+  v.setUint32(28,44100*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);
+  wstr(36,'data');v.setUint32(40,len-44,true);
+  const L=buffer.getChannelData(0),R=buffer.numberOfChannels>1?buffer.getChannelData(1):L;
+  let o=44;for(let i=0;i<buffer.length;i++){for(const s of [L[i],R[i]]){const x=Math.max(-1,Math.min(1,s));v.setInt16(o,x<0?x*0x8000:x*0x7FFF,true);o+=2;}}
+  return new Blob([ab],{type:'audio/wav'});
+}
+atualizarMedidores();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+</script>
+</body>
+</html>
