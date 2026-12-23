@@ -110,6 +110,12 @@ input[type=range]{width:100%;accent-color:var(--acc2);height:34px}
 .status.ok{color:var(--ok)}
 .status.err{color:var(--err);background:rgba(255,80,60,.09);border:1px solid rgba(255,80,60,.4);
   border-radius:14px;padding:13px 15px}
+#barraFinal{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;gap:10px;
+padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:rgba(10,15,30,.94);
+backdrop-filter:blur(12px);border-top:1.5px solid var(--line)}
+#barraFinal a{flex:1;text-align:center;text-decoration:none}
+body{padding-bottom:0}
+body.comBarra{padding-bottom:96px}
 .status .retry{margin-top:11px;background:var(--grad);color:#fff;border:0;border-radius:12px;
   padding:12px 20px;font-weight:900;font-size:15px;cursor:pointer;font-family:inherit}
 audio{width:100%;margin-top:13px;border-radius:12px}
@@ -159,12 +165,15 @@ body.manual section.manual-only{display:block}
   <section id="texto">
     <h2><span class="num">1</span> Escreva o comercial</h2>
     <p class="sub">Do jeito que o locutor vai falar. Preço, endereço e horário ajudam a vender.</p>
-    <textarea id="txt" placeholder="Ex.: Atenção, Paciência! É hoje na Peixaria Gálatas: sardinha, corvina e camarão fresquinhos, com preço bom de verdade. Estrada de Paciência, aberta das 8 às 17. Vem pra cá!"></textarea>
+    <textarea id="txt" placeholder="Escreva aqui a sua propaganda, do jeito que o locutor vai falar.&#10;Ex.: Atenção, bairro! Hoje tem oferta especial na nossa loja, com preço bom de verdade. Rua principal, aberta das 8 às 18. Vem pra cá!"></textarea>
     <div class="meters">
       <div class="meter">⏱️ Duração estimada<b id="mSeg">0 segundos</b></div>
       <div class="meter">🪙 Custo estimado<b id="mCusto">R$ 0,00</b></div>
       <div class="meter">🎧 Gerações grátis/dia<b>10</b></div>
     </div>
+    <button class="big" id="btnOuvirTexto" style="margin-top:14px" disabled>▶️ Ouvir a locução</button>
+    <div class="status" id="stTexto">Escreva a propaganda e aperte ▶️ Ouvir a locução pra escutar como ficou. Depois desça a tela e vá montando: tema, voz, trilha e baixar no final.</div>
+    <audio id="playerTexto" controls style="display:none"></audio>
   </section>
 
   <section id="tema">
@@ -210,13 +219,16 @@ body.manual section.manual-only{display:block}
     <input type="range" id="volTrilha" min="0" max="70" value="25">
     <label class="check"><input type="checkbox" id="usaVinheta" checked> Vinheta na abertura</label>
     <label class="check"><input type="checkbox" id="usaEfeito" checked> Efeito no fechamento</label>
-    <button class="big" id="btnMix">🔊 Gerar propaganda final</button>
-    <div class="status" id="stMix"></div>
+    <button class="big" id="btnMix">▶️ Ouvir o conjunto (voz + trilha)</button>
+    <div class="status" id="stMix">Quando a locução estiver pronta, aperte aqui pra ouvir a propaganda montada inteira. Gostou? Baixe logo abaixo.</div>
     <audio id="playerFinal" controls style="display:none"></audio>
-    <a id="btnBaixar" class="big big2" style="display:none;text-align:center;text-decoration:none" download="propaganda.wav">⬇️ Baixar a propaganda</a>
+    <a id="btnBaixar" class="big big2" style="display:block;text-align:center;text-decoration:none;opacity:.45;pointer-events:none" download="propaganda.wav">⬇️ Baixar o áudio final</a>
     <small class="note">O arquivo final sai em WAV (qualidade máxima, toca em qualquer lugar e manda no WhatsApp).</small>
   </section>
 </main>
+<div id="barraFinal">
+  <a id="btnBaixarBarra" class="big" download="propaganda.wav">⬇️ Baixar o áudio final</a>
+</div>
 <script src="catalogo-pack.js"></script>
 <script src="audios1.js"></script>
 <script src="audios2.js"></script>
@@ -283,6 +295,7 @@ function atualizarMedidores(){
   const seg=palavras?Math.max(3,Math.round(palavras/2.6)):0;
   $('mSeg').textContent=seg+' segundos';
   $('mCusto').textContent='R$ '+(seg*0.0008).toFixed(2).replace('.',',')+' (no grátis: R$ 0)';
+  $('btnOuvirTexto').disabled=!palavras;
 }
 $('txt').addEventListener('input',atualizarMedidores);
 
@@ -342,9 +355,27 @@ async function gerarLocucao(texto){
       style:'Locutor brasileiro de propaganda: potente, forte, animado, ritmo rápido e marcado, muita emoção, ênfase nas ofertas. Nunca calmo, lento ou macio.'})});
   const data=await r.json().catch(()=>({}));
   if(!r.ok||!data.audio){const e=new Error('gerar');e.data=data;e.status=r.status;throw e;}
-  return base64ToBlob(data.audio,data.mime||'audio/wav');
+  return audioDoServidor(data);
 }
-function base64ToBlob(b64,mime){const bin=atob(b64);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type:mime});}
+// O servidor devolve PCM cru (audio/l16): o celular não toca nem decodifica isso.
+// Aqui a gente embrulha o PCM num WAV de verdade antes de ouvir/mixar.
+function audioDoServidor(data){
+  const bin=atob(data.audio);const pcm=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)pcm[i]=bin.charCodeAt(i);
+  const mime=String(data.mime||'').toLowerCase();
+  if(mime.includes('wav')||mime.includes('mpeg')||mime.includes('mp3')||mime.includes('ogg'))
+    return new Blob([pcm],{type:mime});
+  const rate=Number(data.sample_rate)||((mime.match(/rate=(\d+)/)||[])[1]|0)||24000;
+  const ab=new ArrayBuffer(44+pcm.length),v=new DataView(ab);
+  const wstr=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
+  wstr(0,'RIFF');v.setUint32(4,36+pcm.length,true);wstr(8,'WAVEfmt ');
+  v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);
+  v.setUint16(32,2,true);v.setUint16(34,16,true);
+  wstr(36,'data');v.setUint32(40,pcm.length,true);
+  new Uint8Array(ab).set(pcm,44);
+  return new Blob([ab],{type:'audio/wav'});
+}
 
 async function acaoGerarManual(){
   const texto=$('txt').value.trim();
@@ -359,6 +390,36 @@ async function acaoGerarManual(){
   finally{$('btnGerar').disabled=false;}
 }
 $('btnGerar').onclick=acaoGerarManual;
+
+// ---------- ouvir logo depois de escrever (passo 1) ----------
+async function acaoOuvirTexto(){
+  const texto=$('txt').value.trim();
+  if(!texto)return;
+  $('btnOuvirTexto').disabled=true;
+  $('stTexto').className='status';
+  $('stTexto').textContent='🎙️ Gerando a locução com '+vozSel.nome+'...';
+  try{
+    vozBlob=await gerarLocucao(texto);
+    const url=URL.createObjectURL(vozBlob);
+    const p=$('playerTexto');p.src=url;p.style.display='block';p.play().catch(()=>{});
+    const pv=$('playerVoz');pv.src=url;pv.style.display='block';
+    $('stTexto').className='status ok';
+    $('stTexto').textContent='✅ Locução pronta! Ouça aí em cima. Gostou? Desça a tela: escolha o tema, troque a voz se quiser, ouça o conjunto com a trilha e baixe no final.';
+    $('stVoz').className='status ok';
+    $('stVoz').textContent='✅ Locução já gerada no passo 1. Troque de voz e gere de novo só se quiser testar outra.';
+  }catch(e){mostrarErro($('stTexto'),e.data,e.status,acaoOuvirTexto);}
+  finally{atualizarMedidores();}
+}
+$('btnOuvirTexto').onclick=acaoOuvirTexto;
+
+function liberarBaixar(url){
+  for(const id of ['btnBaixar','btnBaixarAuto','btnBaixarBarra']){
+    const a=$(id);if(!a)continue;
+    a.href=url;a.style.display='block';a.style.opacity='1';a.style.pointerEvents='auto';
+  }
+  $('barraFinal').style.display='flex';
+  document.body.classList.add('comBarra');
+}
 
 // ---------- catálogos ----------
 function encherSelect(sel,itens,vazio){
@@ -450,13 +511,13 @@ function bufferToWav(buffer){
   return new Blob([ab],{type:'audio/wav'});
 }
 async function acaoMixManual(){
-  if(!vozBlob){$('stMix').className='status err';$('stMix').textContent='Gere a locução no passo 3 primeiro.';$('voz').scrollIntoView({behavior:'smooth'});return;}
+  if(!vozBlob){$('stMix').className='status err';$('stMix').textContent='Aperte ▶️ Ouvir a locução no passo 1 primeiro.';$('voz').scrollIntoView({behavior:'smooth'});return;}
   $('btnMix').disabled=true;$('stMix').className='status';$('stMix').textContent='🔊 Mixando...';
   try{
     const {blob,total}=await mixar();
     const url=URL.createObjectURL(blob);
     const p=$('playerFinal');p.src=url;p.style.display='block';p.play().catch(()=>{});
-    const a=$('btnBaixar');a.href=url;a.style.display='block';
+    liberarBaixar(url);
     $('stMix').className='status ok';
     $('stMix').textContent='✅ Propaganda pronta ('+Math.round(total)+' segundos)! Ouça e baixe pra tocar no carro de som ou mandar no WhatsApp.';
   }catch(e){$('stMix').className='status err';$('stMix').textContent='Erro na mixagem: '+e.message;}
@@ -482,7 +543,7 @@ async function acaoAuto(){
     const {blob,total}=await mixar();
     const url=URL.createObjectURL(blob);
     const p=$('playerAuto');p.src=url;p.style.display='block';p.play().catch(()=>{});
-    const a=$('btnBaixarAuto');a.href=url;a.style.display='block';
+    liberarBaixar(url);
     $('btnQueroMudar').style.display='block';
     const r=$('resumoAuto');r.style.display='block';
     r.innerHTML='✅ <b>Propaganda pronta ('+Math.round(total)+' segundos)!</b><br>'+
