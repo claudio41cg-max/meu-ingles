@@ -1,13 +1,14 @@
 (()=>{
 'use strict';
 
-const TTS='https://meu-ingles-livid.vercel.app/api/gemini-tts';
-const TTS_FALLBACK='https://meu-ingles-claudio.netlify.app/api/gemini-tts';
+/* Voz das aulas: gratuita (Antonio pt-BR / Aria en-US), sem gastar token do Gemini. */
+const TTS='https://meu-ingles-livid.vercel.app/api/edge-tts';
 window.MEU_INGLES_TTS_URL=TTS;
 const KEY='meuInglesStableV2';
 const MIN_API_GAP=150;
-const ENGLISH_VOICE='Achird';
-const REQUEST_TIMEOUT=5000; /* voz nunca muda: passou disso, cai para a voz do aparelho (sem fala duplicada: a requisição é abortada) */
+const ENGLISH_VOICE='en-US-AriaNeural';
+const PORTUGUESE_VOICE='pt-BR-AntonioNeural';
+const REQUEST_TIMEOUT=20000; /* voz nunca muda: passou disso, cai para a voz do aparelho (sem fala duplicada: a requisição é abortada) */
 
 let audioCtx=null;
 let currentSource=null;
@@ -60,6 +61,7 @@ async function persistentPut(key,data){
       tx.objectStore(TTS_STORE).put({
         audio:data.audio,
         sample_rate:data.sample_rate||24000,
+        format:data.format||'pcm',
         voice:data.voice||'',
         model:data.model||'',
         saved_at:Date.now()
@@ -91,11 +93,11 @@ function ttsEstimate(data,text){
   }catch{}
   const inputTokens=Math.max(1,Math.ceil(String(text||'').length/4));
   const outputTokens=Math.max(0,Math.round(seconds*25));
-  const usd=inputTokens*(0.50/1e6)+outputTokens*(10/1e6);
+  const usd=0; /* voz gratuita: custo zero */
   return {seconds,inputTokens,outputTokens,tokens:inputTokens+outputTokens,usd};
 }
 function readState(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{return {}}}
-function currentVoice(){return readState().voice||'Aoede'}
+function currentVoice(){return PORTUGUESE_VOICE}
 function status(text,ok){
   const el=document.querySelector('#geminiVoiceStatus');
   if(el){
@@ -152,11 +154,20 @@ async function playPCM(data,voice,seq){
   await unlock();
   if(seq!==currentSeq)return false;
   const ctx=ensureCtx();
-  const samples=b64ToFloat32(data.audio);
-  if(!samples.length)throw new Error('Áudio vazio');
   stopCurrent();
-  const buf=ctx.createBuffer(1,samples.length,Number(data.sample_rate)||24000);
-  buf.copyToChannel(samples,0);
+  let buf;
+  if(data.format==='mp3'){
+    const bin=atob(String(data.audio||''));
+    const bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    if(!bytes.length)throw new Error('Áudio vazio');
+    buf=await ctx.decodeAudioData(bytes.buffer.slice(0));
+  }else{
+    const samples=b64ToFloat32(data.audio);
+    if(!samples.length)throw new Error('Áudio vazio');
+    buf=ctx.createBuffer(1,samples.length,Number(data.sample_rate)||24000);
+    buf.copyToChannel(samples,0);
+  }
   const src=ctx.createBufferSource();
   src.buffer=buf;
   src.connect(ctx.destination);
@@ -175,7 +186,7 @@ async function playPCM(data,voice,seq){
     try{src.start()}catch{finish(false)}
   });
   if(seq===currentSeq){
-    status(`✅ Gemini TTS ativo · ${data.voice||voice} · ${data.model||'voz natural'}`,true);
+    status(`✅ Voz gratuita ativa · ${data.voice||voice}`,true);
   }
   document.querySelectorAll('.bot').forEach(b=>b.classList.remove('speaking'));
   return true;
@@ -205,35 +216,17 @@ async function requestVoiceFrom(url,payload){
     e.retryAfter=Number(d?.retry_after_seconds)||0;
     throw e;
   }
-  if(!d?.audio)throw new Error('Gemini não devolveu áudio');
+  if(!d?.audio)throw new Error('Voz gratuita não devolveu áudio');
   return d;
 }
 async function requestVoice(payload){
   const since=Date.now()-lastApiAt;
   if(since<MIN_API_GAP)await wait(MIN_API_GAP-since);
   lastApiAt=Date.now();
-  let d;
+  const d=await requestVoiceFrom(TTS,payload);
   try{
-    d=await requestVoiceFrom(TTS,payload);
-  }catch(primaryError){
-    const status=Number(primaryError?.status)||0;
-    if(status!==429&&status<500)throw primaryError;
-    try{
-      d=await requestVoiceFrom(TTS_FALLBACK,payload);
-      d={...d,recovered:true,fallback_endpoint:'netlify'};
-    }catch(fallbackError){
-      const e=new Error(String(fallbackError?.message||primaryError?.message||'Gemini TTS indisponível'));
-      e.status=Number(fallbackError?.status)||status;
-      throw e;
-    }
-  }
-  try{
-    if(d?.cache_source==='server'){
-      const est=ttsEstimate(d,payload?.text||'');
-      window.dispatchEvent(new CustomEvent('meu-ingles-tts-source',{detail:{source:'server-cache',text:payload?.text||'',lang:payload?.lang||'',voice:payload?.voice||'',...est}}));
-    }else{
-      window.MeuInglesAiCost?.recordTTS?.(d,payload);
-    }
+    const est=ttsEstimate(d,payload?.text||'');
+    window.dispatchEvent(new CustomEvent('meu-ingles-tts-source',{detail:{source:'gratis',text:payload?.text||'',lang:payload?.lang||'',voice:d.voice||'',...est,usd:0}}));
   }catch{}
   return d;
 }
@@ -249,7 +242,7 @@ async function geminiSpeak(text,lang='pt-BR',voice=currentVoice()){
     try{window.speechSynthesis?.cancel()}catch{}
     await unlock();
 
-    const key=[voice,lang,text].join('|');
+    const key=['gratis',lang,text].join('|');
     let d=await getCachedVoice(key);
     if(d){
       try{
@@ -258,15 +251,8 @@ async function geminiSpeak(text,lang='pt-BR',voice=currentVoice()){
       }catch{}
     }
     if(!d){
-      status('🎙️ Gerando voz natural do Gemini…');
-      const payload={
-        text,
-        lang,
-        voice,
-        style:String(lang).toLowerCase().startsWith('en')
-          ?'Natural American English, very clear, warm, human and conversational. Precise beginner-friendly pronunciation.'
-          :'Português brasileiro natural, humano, expressivo e conversacional.'
-      };
+      status('🎙️ Gerando voz gratuita…');
+      const payload={text,lang};
       let pending=pendingVoice.get(key);
       if(!pending){
         pending=requestVoice(payload).finally(()=>pendingVoice.delete(key));
@@ -287,7 +273,7 @@ async function geminiSpeak(text,lang='pt-BR',voice=currentVoice()){
     return await playPCM(d,voice,seq);
   }catch(e){
     if(seq!==currentSeq)return false;
-    console.warn('Gemini TTS indisponível.',e);
+    console.warn('Voz gratuita indisponível.',e);
     document.querySelectorAll('.bot').forEach(b=>b.classList.remove('speaking'));
     /* Sem voz do Android: se a voz bonita falhar, fica só o texto. */
     if(seq===currentSeq)status('⚠️ Voz indisponível. Toque em Ouvir para tentar novamente.',false);
@@ -308,25 +294,18 @@ window.stableSpeakEnglish=enc=>geminiSpeak(
 async function preloadGeminiTTS(text,lang='pt-BR',voice=currentVoice()){
   text=String(text||'').trim();
   if(!text)return false;
-  const key=[voice,lang,text].join('|');
+  const key=['gratis',lang,text].join('|');
   if(await getCachedVoice(key))return true;
   let pending=pendingVoice.get(key);
   if(!pending){
-    const payload={
-      text,
-      lang,
-      voice,
-      style:String(lang).toLowerCase().startsWith('en')
-        ?'Natural American English, very clear, warm, human and conversational. Precise beginner-friendly pronunciation.'
-        :'Português brasileiro natural, humano, expressivo e conversacional.'
-    };
+    const payload={text,lang};
     pending=requestVoice(payload)
       .then(d=>{
         audioCache.set(key,d);
         persistentPut(key,d).catch(()=>{});
         return true;
       })
-      .catch(e=>{console.warn('Gemini TTS preload',e);return false})
+      .catch(e=>{console.warn('Voz gratuita preload',e);return false})
       .finally(()=>pendingVoice.delete(key));
     pendingVoice.set(key,pending);
   }
@@ -341,8 +320,7 @@ window.MeuInglesTTS={
   preload:preloadGeminiTTS,
   stop:stopGeminiTTS,
   endpoint:TTS,
-  fallbackEndpoint:TTS_FALLBACK,
-  cache:'indexeddb+vercel-blob'
+  cache:'indexeddb'
 };
 
 

@@ -74,11 +74,11 @@ function shortText(s,n=58){s=String(s||'').replace(/\s+/g,' ').trim();return s.l
 function auditModal(){
  let m=document.getElementById('miTtsAuditModal');if(m)return m;
  m=document.createElement('div');m.id='miTtsAuditModal';m.innerHTML=`<div class="mi-cost-card mi-audit-card">
-  <div class="mi-cost-head"><div><h2>🔊 Áudios Gemini TTS</h2><p>Gerados pela IA x reutilizados do cache local ou central</p></div><button class="mi-audit-close" aria-label="Fechar">×</button></div>
+  <div class="mi-cost-head"><div><h2>🔊 Áudios das aulas</h2><p>Voz gratuita (Antonio/Aria), custo zero; histórico antigo do Gemini abaixo</p></div><button class="mi-audit-close" aria-label="Fechar">×</button></div>
   <div class="mi-cost-grid">
    <div class="mi-cost-box"><small>Gerados pela IA</small><b id="miAuditPaidCount">0</b><em id="miAuditPaidTokens">0 tokens cobrados</em></div>
    <div class="mi-cost-box"><small>Repetidos do cache</small><b id="miAuditCacheCount">0</b><em id="miAuditSavedTokens">0 tokens evitados</em></div>
-   <div class="mi-cost-box"><small>Gasto TTS medido</small><b id="miAuditPaidUsd">US$ 0,0000</b><em>Chamadas reais ao Gemini TTS</em></div>
+   <div class="mi-cost-box"><small>Gasto TTS medido</small><b id="miAuditPaidUsd">US$ 0,0000</b><em>Histórico de quando a voz era Gemini</em></div>
    <div class="mi-cost-box"><small>Economia estimada</small><b id="miAuditSavedUsd">US$ 0,0000</b><em>O que custaria regerar o cache</em></div>
   </div>
   <div class="mi-cost-section"><h3>Resumo de hoje</h3>
@@ -86,7 +86,7 @@ function auditModal(){
    <div class="mi-cost-row"><span>Taxa de reutilização</span><span id="miAuditRate">0%</span></div>
    <div class="mi-cost-row"><span>Voz gerada pela IA</span><span id="miAuditPaidMin">0,0 min</span></div>
    <div class="mi-cost-row"><span>Voz reaproveitada</span><span id="miAuditSavedMin">0,0 min</span></div>
-   <p class="mi-cost-sub">Cache inteligente: a primeira geração de uma frase pode usar o Gemini TTS; depois, a mesma frase + voz + idioma pode ser reutilizada do cache local ou central sem nova cobrança de geração.</p>
+   <p class="mi-cost-sub">Voz das aulas agora é gratuita (Antonio em português, Aria em inglês) e não gasta token. Frases já ouvidas ficam salvas no aparelho.</p>
   </div>
   <div class="mi-cost-section"><h3>Áudios recentes</h3><div id="miAuditRecent" class="mi-audit-list"></div></div>
   <p class="mi-cost-sub">Valores são medidos/estimados no próprio app. O Google Cloud continua sendo a fonte final da cobrança.</p>
@@ -157,7 +157,7 @@ function install(){
  if(!document.getElementById('miAiCostBtn')){const h=document.querySelector('header');if(h){const b=document.createElement('button');b.id='miAiCostBtn';b.type='button';b.title='Créditos IA';b.textContent='💳';b.onclick=()=>{modal().classList.add('open');render()};const av=h.querySelector('.avatar');h.insertBefore(b,av||null)}}
  if(!document.getElementById('miTtsAuditBtn')){
    const h=document.querySelector('header'),credit=document.getElementById('miAiCostBtn');
-   if(h){const b=document.createElement('button');b.id='miTtsAuditBtn';b.type='button';b.title='Uso de áudios Gemini TTS';b.textContent='🔊';b.onclick=()=>{auditModal().classList.add('open');renderAudit()};const av=h.querySelector('.avatar');h.insertBefore(b,av||null)}
+   if(h){const b=document.createElement('button');b.id='miTtsAuditBtn';b.type='button';b.title='Uso de áudios das aulas';b.textContent='🔊';b.onclick=()=>{auditModal().classList.add('open');renderAudit()};const av=h.querySelector('.avatar');h.insertBefore(b,av||null)}
   }
  modal();auditModal();render();renderAudit();
 }
