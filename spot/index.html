@@ -3,68 +3,157 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b1220">
+<meta name="theme-color" content="#0a0f1e">
 <title>Spot do Claudio</title>
 <link rel="manifest" href="manifest.json">
 <style>
-:root{--bg:#0b1220;--card:#141e33;--card2:#1a2745;--txt:#f2f6ff;--mut:#9db1d6;--acc:#ffb300;--acc2:#ff5722;--ok:#2ee66b;--line:#26365e}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:linear-gradient(180deg,#0b1220,#0e1830 40%,#0b1220);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:110px}
-header{position:sticky;top:0;z-index:10;background:rgba(11,18,32,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;gap:10px}
-.logo{font-size:22px;font-weight:900;letter-spacing:.3px}.logo span{color:var(--acc)}
+:root{
+  --bg:#0a0f1e;--card:#131c33;--card2:#1a2747;--txt:#f4f7ff;--mut:#a5b6da;
+  --acc:#ffb300;--acc2:#ff5722;--vio:#7c4dff;--pink:#ff2e88;--ok:#2ee66b;
+  --line:#2a3a63;--err:#ff8a80;
+  --grad:linear-gradient(120deg,#ffb300,#ff5722 55%,#ff2e88);
+  --grad2:linear-gradient(120deg,#00c2ff,#7c4dff 60%,#ff2e88);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:
+  radial-gradient(900px 480px at 85% -80px,rgba(124,77,255,.35),transparent 60%),
+  radial-gradient(800px 420px at -10% 240px,rgba(255,87,34,.22),transparent 60%),
+  linear-gradient(180deg,#0a0f1e,#0d1730 45%,#0a0f1e);
+  color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding-bottom:60px;min-height:100vh}
+header{position:sticky;top:0;z-index:20;background:rgba(10,15,30,.88);backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(255,255,255,.08);padding:10px 14px;display:flex;align-items:center;gap:10px}
+.logo{font-size:20px;font-weight:900;letter-spacing:.2px;white-space:nowrap}
+.logo .mark{display:inline-flex;width:34px;height:34px;border-radius:10px;background:var(--grad);
+  align-items:center;justify-content:center;font-size:18px;margin-right:8px;vertical-align:-9px;
+  box-shadow:0 6px 18px rgba(255,87,34,.45)}
+.logo span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-nav a{color:var(--mut);text-decoration:none;font-size:13px;font-weight:700;padding:7px 10px;border:1px solid var(--line);border-radius:999px}
+nav a{color:var(--mut);text-decoration:none;font-size:12.5px;font-weight:700;padding:7px 11px;
+  border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.03)}
 nav a:active{background:var(--card2);color:var(--txt)}
-main{max-width:760px;margin:0 auto;padding:14px}
-.hero{text-align:center;padding:18px 6px 6px}
-.hero h1{font-size:28px;line-height:1.15}.hero h1 span{color:var(--acc)}
-.hero p{color:var(--mut);margin-top:8px;font-size:15px}
-section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:16px 0;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-h2{font-size:20px;display:flex;align-items:center;gap:10px;margin-bottom:6px}
-.num{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#1a1000;width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:900;flex:none}
-.sub{color:var(--mut);font-size:14px;margin-bottom:14px}
-textarea{width:100%;min-height:130px;background:#0d1730;color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:17px;line-height:1.45;resize:vertical}
-textarea:focus{outline:2px solid var(--acc)}
-.meters{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.meter{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--mut)}
-.meter b{color:var(--txt);font-size:15px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.card{background:var(--card2);border:2px solid var(--line);border-radius:16px;padding:13px;cursor:pointer;text-align:left;color:var(--txt);font:inherit;width:100%}
+main{max-width:780px;margin:0 auto;padding:14px}
+.hero{text-align:center;padding:26px 8px 8px}
+.hero .badge{display:inline-block;font-size:12px;font-weight:900;letter-spacing:1.2px;
+  padding:6px 14px;border-radius:999px;background:rgba(255,179,0,.14);color:var(--acc);
+  border:1px solid rgba(255,179,0,.45);margin-bottom:14px}
+.hero h1{font-size:34px;line-height:1.12;font-weight:900}
+.hero h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);margin-top:10px;font-size:15.5px;line-height:1.5}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0 4px}
+.mode{border:2px solid var(--line);background:linear-gradient(160deg,var(--card2),var(--card));
+  border-radius:20px;padding:18px 14px;text-align:left;color:var(--txt);font:inherit;cursor:pointer;
+  transition:transform .12s,border-color .12s,box-shadow .12s}
+.mode:active{transform:scale(.98)}
+.mode .ico{font-size:30px;display:block;margin-bottom:8px}
+.mode .t{font-weight:900;font-size:17px;line-height:1.2}
+.mode .d{color:var(--mut);font-size:13px;line-height:1.45;margin-top:5px}
+.mode.sel{border-color:var(--acc);box-shadow:0 0 0 2px rgba(255,179,0,.3),0 14px 34px rgba(0,0,0,.45)}
+.mode.sel.auto{border-color:var(--pink);box-shadow:0 0 0 2px rgba(255,46,136,.3),0 14px 34px rgba(0,0,0,.45)}
+section{background:linear-gradient(165deg,rgba(255,255,255,.045),rgba(255,255,255,0) 45%),var(--card);
+  border:1px solid var(--line);border-radius:22px;padding:20px 18px;margin:16px 0;
+  box-shadow:0 16px 40px rgba(0,0,0,.4)}
+h2{font-size:20px;display:flex;align-items:center;gap:11px;margin-bottom:6px;font-weight:900}
+.num{background:var(--grad);color:#fff;width:34px;height:34px;border-radius:50%;flex:none;
+  display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;
+  box-shadow:0 6px 16px rgba(255,87,34,.45)}
+.sub{color:var(--mut);font-size:14px;margin-bottom:14px;line-height:1.5}
+textarea{width:100%;min-height:140px;background:#0b1428;color:var(--txt);border:1.5px solid var(--line);
+  border-radius:16px;padding:15px;font-size:17px;line-height:1.5;resize:vertical;font-family:inherit}
+textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(255,179,0,.22)}
+.meters{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.meter{flex:1;min-width:104px;background:var(--card2);border:1px solid var(--line);
+  border-radius:14px;padding:10px 12px;font-size:12.5px;color:var(--mut);text-align:center}
+.meter b{color:var(--txt);font-size:15px;display:block;margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:11px}
+.card{background:linear-gradient(160deg,var(--card2),#16213d);border:2px solid var(--line);
+  border-radius:17px;padding:14px;cursor:pointer;text-align:left;color:var(--txt);font:inherit;width:100%;
+  transition:transform .12s,border-color .12s,box-shadow .12s}
 .card:active{transform:scale(.98)}
-.card.sel{border-color:var(--acc);background:#24335c;box-shadow:0 0 0 2px rgba(255,179,0,.25)}
-.card .t{font-weight:800;font-size:15px;line-height:1.25}
-.card .d{color:var(--mut);font-size:12.5px;margin-top:4px;line-height:1.35}
-.play{margin-top:10px;background:#0d1730;border:1px solid var(--line);color:var(--acc);border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px;cursor:pointer}
-.play:disabled{opacity:.45;color:var(--mut)}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.chip{background:var(--card2);border:2px solid var(--line);color:var(--txt);border-radius:999px;padding:10px 16px;font-weight:800;font-size:14px;cursor:pointer}
-.chip.sel{border-color:var(--acc);background:#24335c}
-.suggest{background:#10251a;border:1px solid #1f5c3a;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;margin-top:12px;display:none}
+.card.sel{border-color:var(--acc);background:linear-gradient(160deg,#2a3a68,#1d2a4e);
+  box-shadow:0 0 0 2px rgba(255,179,0,.28),0 10px 26px rgba(0,0,0,.4)}
+.card .t{font-weight:800;font-size:15px;line-height:1.28}
+.card .d{color:var(--mut);font-size:12.5px;margin-top:4px;line-height:1.4}
+.play{display:inline-block;margin-top:11px;background:rgba(255,179,0,.12);border:1px solid rgba(255,179,0,.5);
+  color:var(--acc);border-radius:999px;padding:8px 15px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit}
+.play:active{background:rgba(255,179,0,.25)}
+.play.off{opacity:.55;color:var(--mut);border-color:var(--line);background:transparent}
+.chips{display:flex;gap:9px;flex-wrap:wrap}
+.chip{background:var(--card2);border:2px solid var(--line);color:var(--txt);border-radius:999px;
+  padding:12px 18px;font-weight:800;font-size:14.5px;cursor:pointer;font-family:inherit;
+  transition:transform .12s,border-color .12s}
+.chip:active{transform:scale(.97)}
+.chip.sel{border-color:transparent;background:var(--grad2);color:#fff;
+  box-shadow:0 8px 22px rgba(124,77,255,.45)}
+.suggest{background:linear-gradient(150deg,rgba(46,230,107,.13),rgba(46,230,107,.04));
+  border:1px solid rgba(46,230,107,.45);border-radius:15px;padding:13px 15px;
+  font-size:14px;line-height:1.55;margin-top:14px;display:none}
 .suggest b{color:var(--ok)}
-select,input[type=range]{width:100%}
-select{background:#0d1730;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:13px;font-size:15px;margin:6px 0 14px}
-label{font-weight:800;font-size:14px;display:block;margin-top:8px}
-.big{width:100%;border:0;border-radius:16px;padding:18px;font-size:18px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#1a1000;margin-top:14px}
-.big:disabled{opacity:.5}
-.big2{background:var(--card2);color:var(--txt);border:2px solid var(--line)}
-.status{margin-top:12px;font-size:14px;color:var(--mut);line-height:1.5;white-space:pre-line}
-.status.err{color:#ff8a80}
-audio{width:100%;margin-top:12px}
-.row{display:flex;gap:10px}.row>*{flex:1}
-small.note{color:var(--mut);display:block;margin-top:10px;line-height:1.5}
+select{width:100%;background:#0b1428;color:var(--txt);border:1.5px solid var(--line);
+  border-radius:13px;padding:14px;font-size:15px;font-family:inherit}
+select:focus{outline:none;border-color:var(--acc)}
+label{font-weight:800;font-size:14px;display:block;margin:14px 0 7px}
+label:first-of-type{margin-top:0}
+input[type=range]{width:100%;accent-color:var(--acc2);height:34px}
+.check{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;
+  background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:13px 14px;margin-top:10px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--acc2);flex:none}
+.big{width:100%;border:0;border-radius:17px;padding:19px;font-size:18px;font-weight:900;
+  cursor:pointer;background:var(--grad);color:#fff;margin-top:16px;font-family:inherit;
+  box-shadow:0 12px 30px rgba(255,87,34,.4);transition:transform .12s,opacity .12s}
+.big:active{transform:scale(.985)}
+.big:disabled{opacity:.45;box-shadow:none}
+.big.auto{background:var(--grad2);box-shadow:0 12px 30px rgba(124,77,255,.45);font-size:19px;padding:21px}
+.big2{background:var(--card2);color:var(--txt);border:2px solid var(--line);box-shadow:none}
+.status{margin-top:13px;font-size:14.5px;color:var(--mut);line-height:1.55;white-space:pre-line}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--err);background:rgba(255,80,60,.09);border:1px solid rgba(255,80,60,.4);
+  border-radius:14px;padding:13px 15px}
+.status .retry{margin-top:11px;background:var(--grad);color:#fff;border:0;border-radius:12px;
+  padding:12px 20px;font-weight:900;font-size:15px;cursor:pointer;font-family:inherit}
+audio{width:100%;margin-top:13px;border-radius:12px}
+.row{display:flex;gap:10px;align-items:stretch}.row select{flex:1}
+.row .play{flex:0 0 96px;margin:0;border-radius:13px;font-size:14px}
+.resumo{display:none;margin-top:14px;background:var(--card2);border:1px solid var(--line);
+  border-radius:15px;padding:14px 16px;font-size:14.5px;line-height:1.65}
+.resumo b{color:var(--acc)}
+small.note{color:var(--mut);display:block;margin-top:12px;line-height:1.55;font-size:13px}
+.manual-only{display:none}
+body.manual .manual-only{display:block}
+body.manual section.manual-only{display:block}
+.step-dots{display:flex;justify-content:center;gap:7px;margin:14px 0 2px}
+.step-dots i{width:9px;height:9px;border-radius:50%;background:var(--line);display:block}
+.step-dots i.on{background:var(--acc)}
+@media(max-width:480px){.hero h1{font-size:28px}.modes{grid-template-columns:1fr 1fr;gap:9px}
+  .mode{padding:15px 12px}.mode .t{font-size:15.5px}nav a{padding:6px 9px;font-size:12px}}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo">🎙️ Spot <span>do Claudio</span></div>
+  <div class="logo"><span class="mark">🎙️</span>Spot <span>do Claudio</span></div>
   <nav>
-    <a href="#texto">Texto</a><a href="#voz">Voz</a><a href="#tema">Tema</a><a href="#trilha">Trilha</a><a href="#final">Finalizar</a>
+    <a href="#texto">Texto</a><a href="#tema">Tema</a><a href="#voz">Voz</a><a href="#trilha">Trilha</a><a href="#final">Finalizar</a>
   </nav>
 </header>
 <main>
   <div class="hero">
-    <h1>Propaganda pronta <span>em 1 minuto</span></h1>
-    <p>Escreve, escolhe a voz e o ritmo, e baixa o áudio. Vai descendo e concluindo.</p>
+    <div class="badge">PROPAGANDA DE CARRO DE SOM</div>
+    <h1>Sua propaganda pronta<br><span>em 1 minuto</span></h1>
+    <p>Escreva o comercial, escolha como quer montar<br>e baixe o áudio pronto pra tocar.</p>
+  </div>
+
+  <div class="modes" role="tablist" aria-label="Modo de montar">
+    <button class="mode auto sel" id="modeAuto">
+      <span class="ico">✨</span>
+      <span class="t">Montar pra mim</span>
+      <span class="d">Você escreve e escolhe o tema. O aplicativo escolhe locutor, trilha, vinheta e efeito e monta tudo sozinho.</span>
+    </button>
+    <button class="mode" id="modeManual">
+      <span class="ico">🎚️</span>
+      <span class="t">Eu monto</span>
+      <span class="d">Você mexe em tudo: voz, tema, trilha, vinheta, efeito e volumes, do seu jeito.</span>
+    </button>
   </div>
 
   <section id="texto">
@@ -72,14 +161,29 @@ small.note{color:var(--mut);display:block;margin-top:10px;line-height:1.5}
     <p class="sub">Do jeito que o locutor vai falar. Preço, endereço e horário ajudam a vender.</p>
     <textarea id="txt" placeholder="Ex.: Atenção, Paciência! É hoje na Peixaria Gálatas: sardinha, corvina e camarão fresquinhos, com preço bom de verdade. Estrada de Paciência, aberta das 8 às 17. Vem pra cá!"></textarea>
     <div class="meters">
-      <div class="meter">⏱️ Duração estimada<br><b id="mSeg">0 segundos</b></div>
-      <div class="meter">🪙 Custo estimado<br><b id="mCusto">R$ 0,00</b></div>
-      <div class="meter">🎧 Gerações grátis/dia<br><b>10</b></div>
+      <div class="meter">⏱️ Duração estimada<b id="mSeg">0 segundos</b></div>
+      <div class="meter">🪙 Custo estimado<b id="mCusto">R$ 0,00</b></div>
+      <div class="meter">🎧 Gerações grátis/dia<b>10</b></div>
     </div>
   </section>
 
-  <section id="voz">
-    <h2><span class="num">2</span> Escolha o locutor</h2>
+  <section id="tema">
+    <h2><span class="num">2</span> Escolha o tema</h2>
+    <p class="sub" id="temaSub">Cada tema já vem com locutor, ritmo, trilha e efeitos indicados. No modo “Montar pra mim” é só tocar no tema e apertar o botão grande.</p>
+    <div class="chips" id="temas"></div>
+    <div class="suggest" id="sugestao"></div>
+    <div id="autoBox">
+      <button class="big auto" id="btnAuto">✨ Montar minha propaganda</button>
+      <div class="status" id="stAuto"></div>
+      <div class="resumo" id="resumoAuto"></div>
+      <audio id="playerAuto" controls style="display:none"></audio>
+      <a id="btnBaixarAuto" class="big big2" style="display:none;text-align:center;text-decoration:none" download="propaganda.wav">⬇️ Baixar a propaganda</a>
+      <button class="big big2" id="btnQueroMudar" style="display:none">🎚️ Quero mudar alguma coisa</button>
+    </div>
+  </section>
+
+  <section id="voz" class="manual-only">
+    <h2><span class="num">3</span> Escolha o locutor</h2>
     <p class="sub">Toque em ▶ Ouvir pra conhecer a voz. Toque no cartão pra escolher. Depois gere e, se quiser, troque de voz e teste de novo.</p>
     <div class="grid" id="vozes"></div>
     <button class="big" id="btnGerar">🎙️ Gerar a locução</button>
@@ -87,37 +191,30 @@ small.note{color:var(--mut);display:block;margin-top:10px;line-height:1.5}
     <audio id="playerVoz" controls style="display:none"></audio>
   </section>
 
-  <section id="tema">
-    <h2><span class="num">3</span> Escolha o tema</h2>
-    <p class="sub">Cada tema já vem com ritmo, trilha e efeitos indicados. Você pode trocar tudo depois.</p>
-    <div class="chips" id="temas"></div>
-    <div class="suggest" id="sugestao"></div>
-  </section>
-
-  <section id="trilha">
+  <section id="trilha" class="manual-only">
     <h2><span class="num">4</span> Trilha, vinheta e efeitos</h2>
-    <p class="sub">Trilhas próprias prontas. Vinhetas e efeitos do seu pack entram em breve. Toque em ▶ pra ouvir antes.</p>
+    <p class="sub" id="trilhaSub">Trilhas próprias prontas. Vinhetas e efeitos do seu pack entram em breve. Toque em ▶ pra ouvir antes.</p>
     <label>🎵 Trilha de fundo</label>
-    <div class="row"><select id="selTrilha"></select><button class="play" id="playTrilha" style="flex:0 0 92px;margin:6px 0 14px">▶ Ouvir</button></div>
+    <div class="row"><select id="selTrilha"></select><button class="play" id="playTrilha">▶ Ouvir</button></div>
     <label>📣 Vinheta de abertura</label>
-    <div class="row"><select id="selVinheta"></select><button class="play" id="playVinheta" style="flex:0 0 92px;margin:6px 0 14px">▶ Ouvir</button></div>
+    <div class="row"><select id="selVinheta"></select><button class="play" id="playVinheta">▶ Ouvir</button></div>
     <label>✨ Efeito de fechamento</label>
-    <div class="row"><select id="selEfeito"></select><button class="play" id="playEfeito" style="flex:0 0 92px;margin:6px 0 14px">▶ Ouvir</button></div>
+    <div class="row"><select id="selEfeito"></select><button class="play" id="playEfeito">▶ Ouvir</button></div>
     <audio id="playerPreview" controls style="display:none"></audio>
   </section>
 
-  <section id="final">
+  <section id="final" class="manual-only">
     <h2><span class="num">5</span> Mixagem e finalizar</h2>
     <p class="sub">A música abaixa sozinha embaixo da voz. Ajuste se quiser e gere o áudio final.</p>
     <label>Volume da trilha embaixo da voz: <span id="volLbl">25%</span></label>
     <input type="range" id="volTrilha" min="0" max="70" value="25">
-    <label><input type="checkbox" id="usaVinheta" checked style="width:auto"> Vinheta na abertura</label>
-    <label><input type="checkbox" id="usaEfeito" checked style="width:auto"> Efeito no fechamento</label>
+    <label class="check"><input type="checkbox" id="usaVinheta" checked> Vinheta na abertura</label>
+    <label class="check"><input type="checkbox" id="usaEfeito" checked> Efeito no fechamento</label>
     <button class="big" id="btnMix">🔊 Gerar propaganda final</button>
     <div class="status" id="stMix"></div>
     <audio id="playerFinal" controls style="display:none"></audio>
     <a id="btnBaixar" class="big big2" style="display:none;text-align:center;text-decoration:none" download="propaganda.wav">⬇️ Baixar a propaganda</a>
-    <small class="note">Na v1 o arquivo final sai em WAV (qualidade máxima, toca em qualquer lugar). MP3 entra na próxima versão.</small>
+    <small class="note">O arquivo final sai em WAV (qualidade máxima, toca em qualquer lugar e manda no WhatsApp).</small>
   </section>
 </main>
 <script src="catalogo-pack.js"></script>
@@ -166,9 +263,21 @@ const TEMAS=[
  {nome:'🎄 Natal',voz:'voice_5x0fghdxo8cu',trilha:'natal',vinheta:'natal',efeito:'natal',dica:'Ritmo natalino; trilha de Natal do pack em breve.'},
  {nome:'🏛️ Institucional',voz:'voice_v8lhofqitzyj',trilha:'Institucional Clássica',vinheta:'O som da cidade',efeito:'',dica:'Voz de respeito, trilha clássica, sem gritaria.'},
 ];
-let vozSel=VOZES[0], vozBlob=null, temaSel=null;
+let vozSel=VOZES[0], vozBlob=null, temaSel=TEMAS[0], modo='auto';
 
-// medidores: ~2,6 palavras/seg no ritmo de locutor; custo pago ~R$0,0008/s (contador)
+// ---------- modos ----------
+function setModo(m){
+  modo=m;
+  document.body.classList.toggle('manual',m==='manual');
+  $('modeAuto').classList.toggle('sel',m==='auto');
+  $('modeManual').classList.toggle('sel',m==='manual');
+  $('autoBox').style.display=m==='auto'?'block':'none';
+}
+$('modeAuto').onclick=()=>setModo('auto');
+$('modeManual').onclick=()=>{setModo('manual');$('voz').scrollIntoView({behavior:'smooth'});};
+$('btnQueroMudar').onclick=()=>{setModo('manual');$('voz').scrollIntoView({behavior:'smooth'});};
+
+// ---------- medidores ----------
 function atualizarMedidores(){
   const palavras=$('txt').value.trim().split(/\s+/).filter(Boolean).length;
   const seg=palavras?Math.max(3,Math.round(palavras/2.6)):0;
@@ -177,44 +286,81 @@ function atualizarMedidores(){
 }
 $('txt').addEventListener('input',atualizarMedidores);
 
-// vozes
+// ---------- vozes ----------
 const gridV=$('vozes');
 VOZES.forEach(v=>{
   const b=document.createElement('button');b.className='card'+(v===vozSel?' sel':'');
   b.innerHTML=`<div class="t">${v.fav?'⭐ ':''}${v.nome}</div><div class="d">${v.desc}</div>`+
-    (v.amostra?`<span class="play" data-play="${v.amostra}">▶ Ouvir</span>`:`<span class="play" style="opacity:.6">amostra amanhã</span>`);
+    (v.amostra?`<span class="play" data-play="${v.amostra}">▶ Ouvir</span>`:`<span class="play off">amostra em breve</span>`);
   b.onclick=e=>{
-    if(e.target.dataset.play){e.stopPropagation();preview(e.target.dataset.play);return;}
-    vozSel=v;document.querySelectorAll('#vozes .card').forEach(c=>c.classList.remove('sel'));b.classList.add('sel');
-    $('stVoz').textContent='Locutor escolhido: '+v.nome+'. Agora aperte “Gerar a locução”.';
+    if(e.target.dataset&&e.target.dataset.play){e.stopPropagation();preview(e.target.dataset.play);return;}
+    selecionarVoz(v);
+    $('stVoz').className='status';$('stVoz').textContent='Locutor escolhido: '+v.nome+'. Agora aperte “Gerar a locução”.';
   };
   gridV.appendChild(b);
 });
+function selecionarVoz(v){
+  vozSel=v;
+  document.querySelectorAll('#vozes .card').forEach((c,i)=>c.classList.toggle('sel',VOZES[i]===v));
+}
 function resolverAudio(src){return (window.AUDIOS&&window.AUDIOS[src])||encodeURI(src);}
-function preview(src){const p=$('playerPreview');p.src=resolverAudio(src);p.style.display='block';p.play().catch(()=>{});}
+function preview(src){
+  if(!src)return;
+  const p=$('playerPreview');p.src=resolverAudio(src);p.style.display='block';p.play().catch(()=>{});
+  p.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
 
-// gerar locução no servidor dele (chave fica no servidor; nenhum segredo aqui)
-$('btnGerar').onclick=async()=>{
-  const texto=$('txt').value.trim();
-  if(!texto){$('stVoz').textContent='Escreva o comercial no passo 1 primeiro.';$('stVoz').className='status err';return;}
-  $('btnGerar').disabled=true;$('stVoz').className='status';$('stVoz').textContent='Gerando com '+vozSel.nome+'...';
-  try{
-    const r=await fetch('https://meu-ingles-livid.vercel.app/api/gemini-tts',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({text:texto,voice:vozSel.id,lang:'pt-BR',style:'Locutor brasileiro de propaganda: potente, forte, animado, ritmo rápido e marcado, muita emoção, ênfase nas ofertas. Nunca calmo, lento ou macio.'})});
-    const data=await r.json().catch(()=>({}));
-    if(!r.ok||!data.audio) throw new Error(data.message||data.error||('erro '+r.status));
-    vozBlob=base64ToBlob(data.audio,data.mime||'audio/wav');
-    const p=$('playerVoz');p.src=URL.createObjectURL(vozBlob);p.style.display='block';p.play().catch(()=>{});
-    $('stVoz').textContent='✅ Locução pronta! Ouça, troque de voz se quiser testar outra, e desça pro tema e trilha.';
-  }catch(e){
-    $('stVoz').className='status err';
-    $('stVoz').textContent='Não consegui gerar agora ('+e.message+'). Se a cota grátis do dia acabou, renova de madrugada. '+
-      'Obs.: o servidor só aceita gerar quando o aplicativo está no endereço oficial dele (github.io).';
-  }finally{$('btnGerar').disabled=false;}
-};
+// ---------- gerar locução (chave fica no servidor; nenhum segredo aqui) ----------
+function mensagemErro(data,status){
+  const bruto=String((data&&data.details)||'')+' '+String((data&&data.message)||'')+' '+String((data&&data.error)||'');
+  if(status===429||/429|rate limit|too_many_requests|quota/i.test(bruto)){
+    let quando='';
+    const m=bruto.match(/retry in (?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?/i);
+    if(m&&(m[1]||m[2]||m[3])){
+      const ms=((+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0))*1000;
+      const d=new Date(Date.now()+ms);
+      quando=' Renova por volta das '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' de '+
+        d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+'.';
+    }
+    return '⏳ A cota grátis de hoje acabou: são 10 gerações por dia e elas já foram usadas.'+quando+
+      '\nNão é erro do aplicativo nem do seu texto. Volte depois desse horário e aperte “Tentar de novo”.'+
+      '\nEnquanto isso, dá pra ouvir os locutores e as trilhas normalmente.';
+  }
+  if(status===403)return 'O servidor só aceita gerar quando o aplicativo está no endereço oficial dele (github.io). Abra pelo link oficial e tente de novo.';
+  return 'Não consegui gerar agora'+(status?' (erro '+status+')':'')+'. Confira a internet e aperte “Tentar de novo”.';
+}
+function mostrarErro(el,data,status,aoTentar){
+  el.className='status err';
+  el.textContent=mensagemErro(data,status);
+  const b=document.createElement('button');b.className='retry';b.textContent='🔄 Tentar de novo';
+  b.onclick=aoTentar;el.appendChild(document.createElement('br'));el.appendChild(b);
+}
+async function gerarLocucao(texto){
+  const r=await fetch('https://meu-ingles-livid.vercel.app/api/gemini-tts',{method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({text:texto,voice:vozSel.id,lang:'pt-BR',
+      style:'Locutor brasileiro de propaganda: potente, forte, animado, ritmo rápido e marcado, muita emoção, ênfase nas ofertas. Nunca calmo, lento ou macio.'})});
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok||!data.audio){const e=new Error('gerar');e.data=data;e.status=r.status;throw e;}
+  return base64ToBlob(data.audio,data.mime||'audio/wav');
+}
 function base64ToBlob(b64,mime){const bin=atob(b64);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type:mime});}
 
-// catálogos
+async function acaoGerarManual(){
+  const texto=$('txt').value.trim();
+  if(!texto){$('stVoz').className='status err';$('stVoz').textContent='Escreva o comercial no passo 1 primeiro.';$('texto').scrollIntoView({behavior:'smooth'});return;}
+  $('btnGerar').disabled=true;$('stVoz').className='status';$('stVoz').textContent='🎙️ Gerando com '+vozSel.nome+'...';
+  try{
+    vozBlob=await gerarLocucao(texto);
+    const p=$('playerVoz');p.src=URL.createObjectURL(vozBlob);p.style.display='block';p.play().catch(()=>{});
+    $('stVoz').className='status ok';
+    $('stVoz').textContent='✅ Locução pronta! Ouça, troque de voz se quiser testar outra, e desça pra trilha e mixagem.';
+  }catch(e){mostrarErro($('stVoz'),e.data,e.status,acaoGerarManual);}
+  finally{$('btnGerar').disabled=false;}
+}
+$('btnGerar').onclick=acaoGerarManual;
+
+// ---------- catálogos ----------
 function encherSelect(sel,itens,vazio){
   sel.innerHTML='';
   if(vazio){const o=document.createElement('option');o.value='';o.textContent=vazio;sel.appendChild(o);}
@@ -224,69 +370,74 @@ encherSelect($('selTrilha'),[...TRILHAS_PROPRIAS,...pack.filter(x=>x.cat==='tril
 encherSelect($('selVinheta'),pack.filter(x=>x.cat==='vinhetas'||x.cat==='natal'),'Sem vinheta');
 encherSelect($('selEfeito'),pack.filter(x=>x.cat==='efeitos'||x.cat==='natal'),'Sem efeito');
 $('playTrilha').onclick=()=>preview($('selTrilha').value);
-$('playVinheta').onclick=()=>$('selVinheta').value&&preview($('selVinheta').value);
-$('playEfeito').onclick=()=>$('selEfeito').value&&preview($('selEfeito').value);
+$('playVinheta').onclick=()=>preview($('selVinheta').value);
+$('playEfeito').onclick=()=>preview($('selEfeito').value);
 function escolherPorTrecho(sel,trecho){
   if(!trecho)return false;
   const t=trecho.toLowerCase();
   for(const o of sel.options){if(o.textContent.toLowerCase().includes(t)){sel.value=o.value;return true;}}
   return false;
 }
+function nomeSelecionado(sel){
+  const o=sel.options[sel.selectedIndex];
+  return o?o.textContent.replace(/\s*\(\d+s\)$/,''):'—';
+}
 
-// temas
+// ---------- temas ----------
+function aplicarTema(t,mostrar){
+  temaSel=t;
+  document.querySelectorAll('#temas .chip').forEach((c,i)=>c.classList.toggle('sel',TEMAS[i]===t));
+  const v=VOZES.find(x=>x.id===t.voz);if(v)selecionarVoz(v);
+  escolherPorTrecho($('selTrilha'),t.trilha);
+  escolherPorTrecho($('selVinheta'),t.vinheta);
+  escolherPorTrecho($('selEfeito'),t.efeito);
+  if(mostrar!==false){
+    const s=$('sugestao');s.style.display='block';
+    s.innerHTML=`<b>Indicação do tema ${t.nome}:</b> ${t.dica}<br>`+
+      `Locutor <b>${vozSel.nome}</b>, trilha <b>${nomeSelecionado($('selTrilha'))}</b>`+
+      ($('selVinheta').value?`, vinheta <b>${nomeSelecionado($('selVinheta'))}</b>`:'')+
+      ($('selEfeito').value?`, efeito <b>${nomeSelecionado($('selEfeito'))}</b>`:'')+
+      `. No modo “Eu monto” você troca o que quiser.`;
+  }
+}
 const boxT=$('temas');
 TEMAS.forEach(t=>{
   const b=document.createElement('button');b.className='chip';b.textContent=t.nome;
-  b.onclick=()=>{
-    temaSel=t;document.querySelectorAll('#temas .chip').forEach(c=>c.classList.remove('sel'));b.classList.add('sel');
-    const v=VOZES.find(x=>x.id===t.voz);if(v){vozSel=v;document.querySelectorAll('#vozes .card').forEach((c,i)=>c.classList.toggle('sel',VOZES[i]===v));}
-    escolherPorTrecho($('selTrilha'),t.trilha);escolherPorTrecho($('selVinheta'),t.vinheta);escolherPorTrecho($('selEfeito'),t.efeito);
-    const s=$('sugestao');s.style.display='block';
-    s.innerHTML=`<b>Indicação do tema ${t.nome}:</b> ${t.dica}<br>Locutor, trilha, vinheta e efeito já foram marcados pra você — troque o que quiser nos passos 2 e 4.`;
-  };
+  b.onclick=()=>aplicarTema(t);
   boxT.appendChild(b);
 });
+aplicarTema(TEMAS[0]);
 
-// mixagem no navegador
+// ---------- mixagem no navegador ----------
 $('volTrilha').oninput=e=>$('volLbl').textContent=e.target.value+'%';
 async function decode(ctx,src){
   const buf=src instanceof Blob?await src.arrayBuffer():await (await fetch(resolverAudio(src))).arrayBuffer();
   return ctx.decodeAudioData(buf);
 }
-$('btnMix').onclick=async()=>{
-  if(!vozBlob){$('stMix').className='status err';$('stMix').textContent='Gere a locução no passo 2 primeiro.';return;}
-  $('btnMix').disabled=true;$('stMix').className='status';$('stMix').textContent='Mixando...';
-  try{
-    const AC=window.AudioContext||window.webkitAudioContext;const tmp=new AC();
-    const voz=await decode(tmp,vozBlob);
-    const trilha=await decode(tmp,$('selTrilha').value);
-    const vin=$('usaVinheta').checked&&$('selVinheta').value?await decode(tmp,$('selVinheta').value):null;
-    const efe=$('usaEfeito').checked&&$('selEfeito').value?await decode(tmp,$('selEfeito').value):null;
-    const abertura=vin?Math.min(vin.duration,4):1.2;
-    const total=abertura+voz.duration+2.2;
-    const off=new OfflineAudioContext(2,Math.ceil(total*44100),44100);
-    // trilha em loop com ducking
-    const srcT=off.createBufferSource();srcT.buffer=trilha;srcT.loop=true;
-    const gT=off.createGain();const vol=Number($('volTrilha').value)/100;
-    gT.gain.setValueAtTime(0.85,0);
-    gT.gain.linearRampToValueAtTime(vol,abertura+0.15);
-    gT.gain.setValueAtTime(vol,abertura+voz.duration);
-    gT.gain.linearRampToValueAtTime(0.85,abertura+voz.duration+0.4);
-    gT.gain.linearRampToValueAtTime(0.0001,total-0.05);
-    srcT.connect(gT).connect(off.destination);srcT.start(0);srcT.stop(total);
-    if(vin){const s=off.createBufferSource();s.buffer=vin;const g=off.createGain();g.gain.value=0.9;s.connect(g).connect(off.destination);s.start(0);}
-    const srcV=off.createBufferSource();srcV.buffer=voz;const gV=off.createGain();gV.gain.value=1.0;
-    srcV.connect(gV).connect(off.destination);srcV.start(abertura);
-    if(efe){const s=off.createBufferSource();s.buffer=efe;const g=off.createGain();g.gain.value=0.9;s.connect(g).connect(off.destination);s.start(abertura+voz.duration+0.25);}
-    const rendered=await off.startRendering();
-    const blob=bufferToWav(rendered);
-    const url=URL.createObjectURL(blob);
-    const p=$('playerFinal');p.src=url;p.style.display='block';p.play().catch(()=>{});
-    const a=$('btnBaixar');a.href=url;a.style.display='block';
-    $('stMix').textContent='✅ Propaganda pronta ('+Math.round(total)+' segundos)! Ouça e baixe pra tocar no carro de som ou mandar no WhatsApp.';
-  }catch(e){$('stMix').className='status err';$('stMix').textContent='Erro na mixagem: '+e.message;}
-  finally{$('btnMix').disabled=false;}
-};
+async function mixar(){
+  const AC=window.AudioContext||window.webkitAudioContext;const tmp=new AC();
+  const voz=await decode(tmp,vozBlob);
+  const trilha=await decode(tmp,$('selTrilha').value);
+  const vin=$('usaVinheta').checked&&$('selVinheta').value?await decode(tmp,$('selVinheta').value).catch(()=>null):null;
+  const efe=$('usaEfeito').checked&&$('selEfeito').value?await decode(tmp,$('selEfeito').value).catch(()=>null):null;
+  const abertura=vin?Math.min(vin.duration,4):1.2;
+  const total=abertura+voz.duration+2.2;
+  const off=new OfflineAudioContext(2,Math.ceil(total*44100),44100);
+  const srcT=off.createBufferSource();srcT.buffer=trilha;srcT.loop=true;
+  const gT=off.createGain();const vol=Number($('volTrilha').value)/100;
+  gT.gain.setValueAtTime(0.85,0);
+  gT.gain.linearRampToValueAtTime(vol,abertura+0.15);
+  gT.gain.setValueAtTime(vol,abertura+voz.duration);
+  gT.gain.linearRampToValueAtTime(0.85,abertura+voz.duration+0.4);
+  gT.gain.linearRampToValueAtTime(0.0001,total-0.05);
+  srcT.connect(gT).connect(off.destination);srcT.start(0);srcT.stop(total);
+  if(vin){const s=off.createBufferSource();s.buffer=vin;const g=off.createGain();g.gain.value=0.9;s.connect(g).connect(off.destination);s.start(0);}
+  const srcV=off.createBufferSource();srcV.buffer=voz;const gV=off.createGain();gV.gain.value=1.0;
+  srcV.connect(gV).connect(off.destination);srcV.start(abertura);
+  if(efe){const s=off.createBufferSource();s.buffer=efe;const g=off.createGain();g.gain.value=0.9;s.connect(g).connect(off.destination);s.start(abertura+voz.duration+0.25);}
+  const rendered=await off.startRendering();
+  return {blob:bufferToWav(rendered),total};
+}
 function bufferToWav(buffer){
   const ch=2,len=buffer.length*ch*2+44,ab=new ArrayBuffer(len),v=new DataView(ab);
   const wstr=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
@@ -298,7 +449,59 @@ function bufferToWav(buffer){
   let o=44;for(let i=0;i<buffer.length;i++){for(const s of [L[i],R[i]]){const x=Math.max(-1,Math.min(1,s));v.setInt16(o,x<0?x*0x8000:x*0x7FFF,true);o+=2;}}
   return new Blob([ab],{type:'audio/wav'});
 }
+async function acaoMixManual(){
+  if(!vozBlob){$('stMix').className='status err';$('stMix').textContent='Gere a locução no passo 3 primeiro.';$('voz').scrollIntoView({behavior:'smooth'});return;}
+  $('btnMix').disabled=true;$('stMix').className='status';$('stMix').textContent='🔊 Mixando...';
+  try{
+    const {blob,total}=await mixar();
+    const url=URL.createObjectURL(blob);
+    const p=$('playerFinal');p.src=url;p.style.display='block';p.play().catch(()=>{});
+    const a=$('btnBaixar');a.href=url;a.style.display='block';
+    $('stMix').className='status ok';
+    $('stMix').textContent='✅ Propaganda pronta ('+Math.round(total)+' segundos)! Ouça e baixe pra tocar no carro de som ou mandar no WhatsApp.';
+  }catch(e){$('stMix').className='status err';$('stMix').textContent='Erro na mixagem: '+e.message;}
+  finally{$('btnMix').disabled=false;}
+}
+$('btnMix').onclick=acaoMixManual;
+
+// ---------- modo automático: monta tudo sozinho ----------
+async function acaoAuto(){
+  const texto=$('txt').value.trim();
+  if(!texto){
+    $('stAuto').className='status err';
+    $('stAuto').textContent='Escreva o comercial no passo 1 primeiro. Depois é só apertar aqui que eu monto tudo.';
+    $('texto').scrollIntoView({behavior:'smooth'});return;
+  }
+  aplicarTema(temaSel);
+  $('btnAuto').disabled=true;
+  $('stAuto').className='status';
+  $('stAuto').textContent='✨ Montando pra você...\n1/3 Escolhi locutor, trilha e efeitos do tema '+temaSel.nome+'\n2/3 Gerando a locução com '+vozSel.nome+'...';
+  try{
+    vozBlob=await gerarLocucao(texto);
+    $('stAuto').textContent='✨ Montando pra você...\n✅ Locução pronta\n3/3 Mixando com a trilha...';
+    const {blob,total}=await mixar();
+    const url=URL.createObjectURL(blob);
+    const p=$('playerAuto');p.src=url;p.style.display='block';p.play().catch(()=>{});
+    const a=$('btnBaixarAuto');a.href=url;a.style.display='block';
+    $('btnQueroMudar').style.display='block';
+    const r=$('resumoAuto');r.style.display='block';
+    r.innerHTML='✅ <b>Propaganda pronta ('+Math.round(total)+' segundos)!</b><br>'+
+      'Tema: <b>'+temaSel.nome+'</b><br>Locutor: <b>'+vozSel.nome+'</b><br>'+
+      'Trilha: <b>'+nomeSelecionado($('selTrilha'))+'</b>'+
+      ($('selVinheta').value?'<br>Vinheta: <b>'+nomeSelecionado($('selVinheta'))+'</b>':'')+
+      ($('selEfeito').value?'<br>Efeito: <b>'+nomeSelecionado($('selEfeito'))+'</b>':'')+
+      '<br>Não gostou de alguma parte? Aperte “Quero mudar alguma coisa” e ajuste só o que quiser — a locução já gerada continua valendo.';
+    $('stAuto').className='status ok';$('stAuto').textContent='';
+    p.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }catch(e){
+    if(e&&e.data!==undefined)mostrarErro($('stAuto'),e.data,e.status,acaoAuto);
+    else{$('stAuto').className='status err';$('stAuto').textContent='Erro ao montar: '+e.message;}
+  }finally{$('btnAuto').disabled=false;}
+}
+$('btnAuto').onclick=acaoAuto;
+
 atualizarMedidores();
+setModo('auto');
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 </script>
 </body>
