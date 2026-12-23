@@ -264,10 +264,16 @@ export default async function handler(req, res) {
 
   const lang = String(body.lang || 'pt-BR').toLowerCase().startsWith('en') ? 'en-US' : 'pt-BR';
   const requestedVoice = String(body.voice || 'Puck').trim();
-  const voice = supportedVoices.has(requestedVoice) ? requestedVoice : 'Puck';
+  // Voz customizada criada na Voices API (voice_...) passa direto; as 30
+  // vozes prontas continuam valendo para as aulas.
+  const isCustomVoice = /^voice_[A-Za-z0-9_-]{6,80}$/.test(requestedVoice);
+  const voice = (supportedVoices.has(requestedVoice) || isCustomVoice) ? requestedVoice : 'Puck';
   const style = String(body.style || 'natural').slice(0, 320);
   const requestedModel = String(body.model || DEFAULT_MODEL).trim();
-  const model = supportedModels.has(requestedModel) ? requestedModel : DEFAULT_MODEL;
+  // Voz customizada só existe nos modelos 3.8; nunca cair no 2.5 com ela.
+  const model = isCustomVoice
+    ? 'gemini-3.8-flash-lite-tts'
+    : (supportedModels.has(requestedModel) ? requestedModel : DEFAULT_MODEL);
   const cachePath = centralCachePath({ text, lang, voice, style, model });
 
   const cached = await readCentralCache(cachePath);
@@ -286,7 +292,7 @@ export default async function handler(req, res) {
 
     // Se o modelo principal estiver sem quota, tenta o outro modelo TTS permitido
     // antes de devolver 429 ao aplicativo.
-    if (Number(error?.statusCode) === 429) {
+    if (Number(error?.statusCode) === 429 && !isCustomVoice) {
       const alternateModel = model === 'gemini-3.8-flash-lite-tts'
         ? 'gemini-2.5-flash-preview-tts'
         : 'gemini-3.8-flash-lite-tts';
@@ -323,7 +329,8 @@ export default async function handler(req, res) {
     }
 
     // Falhas 5xx/transitórias: tenta de novo com vozes conhecidas.
-    const fallbackVoices = [...new Set([voice, 'Aoede', 'Puck'])];
+    // Voz customizada nunca é trocada por voz pronta em silêncio.
+    const fallbackVoices = isCustomVoice ? [voice] : [...new Set([voice, 'Aoede', 'Puck'])];
     for (const fallbackVoice of fallbackVoices) {
       try {
         await sleep(450);
