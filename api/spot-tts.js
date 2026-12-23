@@ -124,6 +124,22 @@ export default async function handler(req, res) {
     if (!apiKey) return res.status(503).json({ error: 'gemini_not_configured' });
 
     const body = req.body || {};
+    // Registro manual/semente de gerações já feitas (protegido pelo mesmo segredo).
+    if (body.action === 'record') {
+      const now = new Date();
+      const seconds = Math.max(0, Number(body.seconds) || 0);
+      const event = {
+        ts: Number(body.ts) || now.getTime(), kind: String(body.kind || 'manual').slice(0, 40),
+        model: MODEL, voice: String(body.voice || '').slice(0, 80),
+        chars: Number(body.chars) || 0, seconds,
+        input_tokens: Number(body.input_tokens) || 0,
+        output_tokens: Number(body.output_tokens) || 0,
+        tokens: Number(body.tokens) || 0,
+        cost_usd: Number(body.cost_usd) || Math.round(costUsd({ seconds }, now) * 1e6) / 1e6,
+      };
+      await recordEvent(event);
+      return res.status(200).json({ ok: true, recorded: event, summary: summarize(await readEvents(), now) });
+    }
     const text = String(body.text || '').trim().slice(0, 2000);
     const voice = String(body.voice || '').trim();
     const style = String(body.style || 'Locução comercial brasileira animada e potente').slice(0, 500);
