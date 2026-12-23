@@ -1,7 +1,8 @@
 {
   "private": true,
   "dependencies": {
-    "@vercel/blob": "latest"
+    "@vercel/blob": "latest",
+    "ws": "^8.18.0"
   },
   "scripts": {
     "test": "node tests/professor-regressao.test.js"
