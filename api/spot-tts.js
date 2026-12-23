@@ -48,7 +48,7 @@ function authorized(req) {
 async function recordEvent(event) {
   const pathname = `spot-usage/events/${event.ts}-${randomUUID()}.json`;
   await put(pathname, JSON.stringify(event), {
-    access: 'private', addRandomSuffix: false, contentType: 'application/json',
+    access: 'public', addRandomSuffix: false, contentType: 'application/json',
   });
 }
 
@@ -57,7 +57,7 @@ async function readEvents(limit = 1000) {
   const events = [];
   for (const blob of blobs) {
     try {
-      const hit = await get(blob.pathname, { access: 'private' });
+      const hit = await get(blob.pathname, { access: 'public' });
       if (!hit?.stream) continue;
       events.push(JSON.parse(await new Response(hit.stream).text()));
     } catch { /* ignora registro ilegível */ }
@@ -172,7 +172,7 @@ export default async function handler(req, res) {
       cost_usd: Math.round(costUsd({ inputTokens: usage.input, outputTokens: usage.output, seconds }, now) * 1e6) / 1e6,
     };
     let recorded = true;
-    try { await recordEvent(event); } catch { recorded = false; }
+    try { await recordEvent(event); } catch (e) { recorded = false; event.record_error = String(e?.message || e).slice(0,200); }
     let summary = null;
     try { summary = summarize(await readEvents(), now); } catch { /* contador é bônus */ }
     return res.status(200).json({
