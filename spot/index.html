@@ -66,7 +66,20 @@ textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(25
 .meter{flex:1;min-width:104px;background:var(--card2);border:1px solid var(--line);
   border-radius:14px;padding:10px 12px;font-size:12.5px;color:var(--mut);text-align:center}
 .meter b{color:var(--txt);font-size:15px;display:block;margin-top:2px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:11px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(4,1fr)}}
+#vozes .card{padding:12px 8px 11px;text-align:center;border-radius:16px;position:relative}
+#vozes .card .t{font-size:12.5px;line-height:1.25;min-height:31px;display:flex;align-items:center;justify-content:center}
+#vozes .card .d{font-size:10.5px;line-height:1.3;min-height:27px}
+#vozes .card.sel::after{content:'✓';position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;
+  background:var(--acc);color:#201300;font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center}
+.playbtn{width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(255,179,0,.65);
+  background:rgba(255,179,0,.14);color:var(--acc);font-size:17px;cursor:pointer;font-family:inherit;
+  display:inline-flex;align-items:center;justify-content:center;margin-top:8px;padding-left:3px}
+.playbtn:active{background:rgba(255,179,0,.32)}
+.playbtn.off{opacity:.45;color:var(--mut);border-color:var(--line);background:transparent;font-size:13px;padding-left:0}
+.catbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.catbar .chip{padding:9px 15px;font-size:13px}
 .card{background:linear-gradient(160deg,var(--card2),#16213d);border:2px solid var(--line);
   border-radius:17px;padding:14px;cursor:pointer;text-align:left;color:var(--txt);font:inherit;width:100%;
   transition:transform .12s,border-color .12s,box-shadow .12s}
@@ -193,8 +206,10 @@ body.manual section.manual-only{display:block}
 
   <section id="voz" class="manual-only">
     <h2><span class="num">3</span> Escolha o locutor</h2>
-    <p class="sub">Toque em ▶ Ouvir pra conhecer a voz. Toque no cartão pra escolher. Depois gere e, se quiser, troque de voz e teste de novo.</p>
+    <p class="sub">Toque no ▶ pra ouvir e já escolher aquela voz. Ela fica marcada com ✓. Gostou? Aperte o botão de ir pro próximo passo.</p>
+    <div class="catbar" id="catVozes"></div>
     <div class="grid" id="vozes"></div>
+    <button class="big big2" id="btnProximoPasso">✅ Usar esta voz e ir pra trilha →</button>
     <button class="big" id="btnGerar">🎙️ Gerar a locução</button>
     <div class="status" id="stVoz"></div>
     <audio id="playerVoz" controls style="display:none"></audio>
@@ -240,25 +255,37 @@ body.manual section.manual-only{display:block}
 <script src="audios8.js"></script>
 <script src="audios9.js"></script>
 <script src="audios10.js"></script>
+<script src="audios11.js"></script>
+<script src="audios12.js"></script>
+<script src="audios13.js"></script>
+<script src="audios14.js"></script>
+<script src="audios15.js"></script>
+<script src="audios16.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const VOZES=[
- {id:'voice_r5fer4fx0i10',nome:'Carro de Som Grave Emoção',desc:'A favorita: grave, potente e emocionada',amostra:'amostras/voz-custom-carro-de-som-grave-emocao-2026-12-22.mp3',fav:1},
- {id:'voice_t7zxy43vjqre',nome:'Carro de Som Clássico',desc:'Locutor de rua tradicional',amostra:'amostras/voz-custom-carro-de-som-2026-12-22.mp3'},
- {id:'voice_3sg20820bdl2',nome:'Carro de Som Grave',desc:'Clássico bem mais grave',amostra:'amostras/voz-custom-carro-de-som-grave-2026-12-22.mp3'},
- {id:'voice_temxcuqm2vup',nome:'Locutor Master Varejo',desc:'Grave, potente e animado',amostra:'amostras/voz-custom-locutor-master-varejo-2026-12-22.mp3'},
- {id:'voice_ei6uu8b0r3d0',nome:'Narrador Comercial Forte',desc:'Narrador forte e claro',amostra:'amostras/voz-custom-narrador-comercial-2026-12-22.mp3'},
- {id:'voice_f5hruqwghtou',nome:'Varejo Explosivo Feirão',desc:'Energia de feirão',amostra:'amostras/voz-custom-varejo-explosivo-2026-12-22.mp3'},
- {id:'voice_9q520nbcyd5a',nome:'Liquidação Feirão',desc:'Gritando oferta com alegria',amostra:'amostras/voz-custom-liquidacao-feirao-2026-12-22.mp3'},
- {id:'voice_9s5o7nvi50mc',nome:'Grave de Impacto',desc:'Voz de cinema, impacto',amostra:'amostras/voz-custom-grave-impacto-2026-12-22.mp3'},
- {id:'voice_izg8l7ct09ue',nome:'Varejo Dinâmico Jovem',desc:'Jovem, rápido e moderno',amostra:'amostras/voz-custom-varejo-dinamico-jovem-2026-12-22.mp3'},
- {id:'voice_51smjg34oi50',nome:'Locutora Animada',desc:'Feminina animada de varejo',amostra:'amostras/voz-custom-locutora-varejo-2026-12-22.mp3'},
- {id:'voice_cmrnsln0obtr',nome:'Locutora Forte',desc:'Feminina forte e comandando',amostra:'amostras/voz-custom-locutora-forte-varejo-2026-12-22.mp3'},
- {id:'voice_j4417mq3dyue',nome:'FM Popular Maduro',desc:'Locutor de FM popular',amostra:null},
- {id:'voice_v8lhofqitzyj',nome:'Voz de Respeito',desc:'Institucional, autoridade',amostra:null},
- {id:'voice_5x0fghdxo8cu',nome:'Clássico Popular',desc:'Tradição do carro de som',amostra:null},
- {id:'voice_g6iga0z753bq',nome:'Super Promoções',desc:'Explosão de desconto',amostra:null},
- {id:'voice_wjsghwud6mf4',nome:'Chamadas de Impacto',desc:'Frases curtas de impacto',amostra:null},
+ {id:'voice_r5fer4fx0i10',nome:'Carro de Som Grave Emoção',desc:'A favorita: grave e emocionada',cat:'locutores',amostra:'amostras/voz-custom-carro-de-som-grave-emocao-2026-12-22.mp3',fav:1},
+ {id:'voice_t7zxy43vjqre',nome:'Carro de Som Clássico',desc:'Locutor de rua tradicional',cat:'locutores',amostra:'amostras/voz-custom-carro-de-som-2026-12-22.mp3'},
+ {id:'voice_3sg20820bdl2',nome:'Carro de Som Grave',desc:'Clássico bem mais grave',cat:'locutores',amostra:'amostras/voz-custom-carro-de-som-grave-2026-12-22.mp3'},
+ {id:'voice_temxcuqm2vup',nome:'Locutor Master Varejo',desc:'Grave, potente e animado',cat:'locutores',amostra:'amostras/voz-custom-locutor-master-varejo-2026-12-22.mp3'},
+ {id:'voice_ei6uu8b0r3d0',nome:'Narrador Comercial Forte',desc:'Narrador forte e claro',cat:'locutores',amostra:'amostras/voz-custom-narrador-comercial-2026-12-22.mp3'},
+ {id:'voice_f5hruqwghtou',nome:'Varejo Explosivo Feirão',desc:'Energia de feirão',cat:'locutores',amostra:'amostras/voz-custom-varejo-explosivo-2026-12-22.mp3'},
+ {id:'voice_9q520nbcyd5a',nome:'Liquidação Feirão',desc:'Gritando oferta com alegria',cat:'locutores',amostra:'amostras/voz-custom-liquidacao-feirao-2026-12-22.mp3'},
+ {id:'voice_9s5o7nvi50mc',nome:'Grave de Impacto',desc:'Voz de cinema, impacto',cat:'locutores',amostra:'amostras/voz-custom-grave-impacto-2026-12-22.mp3'},
+ {id:'voice_izg8l7ct09ue',nome:'Varejo Dinâmico Jovem',desc:'Jovem, rápido e moderno',cat:'locutores',amostra:'amostras/voz-custom-varejo-dinamico-jovem-2026-12-22.mp3'},
+ {id:'voice_j4417mq3dyue',nome:'FM Popular Maduro',desc:'Locutor de FM popular',cat:'locutores',amostra:'amostras/voz-custom-fm-popular-maduro-2026-12-23.mp3'},
+ {id:'voice_v8lhofqitzyj',nome:'Voz de Respeito',desc:'Institucional, autoridade',cat:'locutores',amostra:'amostras/voz-custom-voz-de-respeito-2026-12-23.mp3'},
+ {id:'voice_5x0fghdxo8cu',nome:'Clássico Popular',desc:'Tradição do carro de som',cat:'locutores',amostra:'amostras/voz-custom-classico-popular-2026-12-23.mp3'},
+ {id:'voice_g6iga0z753bq',nome:'Super Promoções',desc:'Explosão de desconto',cat:'locutores',amostra:'amostras/voz-custom-super-promocoes-2026-12-23.mp3'},
+ {id:'voice_wjsghwud6mf4',nome:'Chamadas de Impacto',desc:'Frases curtas de impacto',cat:'locutores',amostra:'amostras/voz-custom-chamadas-de-impacto-2026-12-23.mp3'},
+ {id:'voice_51smjg34oi50',nome:'Locutora Animada',desc:'Feminina animada de varejo',cat:'femininas',amostra:'amostras/voz-custom-locutora-varejo-2026-12-22.mp3'},
+ {id:'voice_cmrnsln0obtr',nome:'Locutora Forte',desc:'Feminina forte e comandando',cat:'femininas',amostra:'amostras/voz-custom-locutora-forte-varejo-2026-12-22.mp3'},
+ {id:'voice_k0xhs9jm6197',nome:'Locutora Suave Farmácia',desc:'Suave e carinhosa, farmácia',cat:'femininas',amostra:'amostras/voz-custom-locutora-suave-farmacia-2026-12-23.mp3'},
+ {id:'voice_g27htbw5wcg5',nome:'Locutora Jovem Promoções',desc:'Jovem e animada pra promoção',cat:'femininas',amostra:null},
+ {id:'voice_8d1s7m7leafl',nome:'Locutora Calma Institucional',desc:'Calma e elegante, serviços',cat:'femininas',amostra:null},
+ {id:'voice_odsbj2lu30c5',nome:'Locutora Alegre Varejo',desc:'Alegre e divertida de varejo',cat:'femininas',amostra:null},
+ {id:'voice_zgebd6dxbvto',nome:'Criança Animada Festa',desc:'Pra festa de criança',cat:'criancas',amostra:'amostras/voz-custom-crianca-animada-festa-2026-12-23.mp3'},
+ {id:'voice_4nogo1ie5m1o',nome:'Criança Menina Festa',desc:'Menina alegre pra festa',cat:'criancas',amostra:'amostras/voz-custom-crianca-menina-festa-2026-12-23.mp3'},
 ];
 const TRILHAS_PROPRIAS=[
  {name:'Comercial Animada Varejo (própria)',file:'trilhas/trilha-propria-comercial-animada-varejo-2026-12-22.mp3'},
@@ -273,6 +300,8 @@ const TEMAS=[
  {nome:'👕 Loja / Varejo',voz:'voice_temxcuqm2vup',trilha:'Comercial Animada',vinheta:'LANÇAMENTO',efeito:'uepa',dica:'Locutor master com trilha comercial animada.'},
  {nome:'🎉 Promoção',voz:'voice_g6iga0z753bq',trilha:'Alegre Samba-Pop',vinheta:'A festa',efeito:'uau',dica:'Super promoções com ritmo alegre.'},
  {nome:'🎄 Natal',voz:'voice_5x0fghdxo8cu',trilha:'natal',vinheta:'natal',efeito:'natal',dica:'Ritmo natalino; trilha de Natal do pack em breve.'},
+ {nome:'💊 Farmácia / Suave',voz:'voice_k0xhs9jm6197',trilha:'Institucional Clássica',vinheta:'',efeito:'',dica:'Voz feminina suave e carinhosa, trilha calma, sem gritaria.'},
+ {nome:'🎂 Festa de Criança',voz:'voice_zgebd6dxbvto',trilha:'Alegre Samba-Pop',vinheta:'A festa',efeito:'uau',dica:'Voz de criança animada com ritmo alegre de festa.'},
  {nome:'🏛️ Institucional',voz:'voice_v8lhofqitzyj',trilha:'Institucional Clássica',vinheta:'O som da cidade',efeito:'',dica:'Voz de respeito, trilha clássica, sem gritaria.'},
 ];
 let vozSel=VOZES[0], vozBlob=null, temaSel=TEMAS[0], modo='auto';
@@ -299,22 +328,40 @@ function atualizarMedidores(){
 }
 $('txt').addEventListener('input',atualizarMedidores);
 
-// ---------- vozes ----------
-const gridV=$('vozes');
-VOZES.forEach(v=>{
-  const b=document.createElement('button');b.className='card'+(v===vozSel?' sel':'');
-  b.innerHTML=`<div class="t">${v.fav?'⭐ ':''}${v.nome}</div><div class="d">${v.desc}</div>`+
-    (v.amostra?`<span class="play" data-play="${v.amostra}">▶ Ouvir</span>`:`<span class="play off">amostra em breve</span>`);
-  b.onclick=e=>{
-    if(e.target.dataset&&e.target.dataset.play){e.stopPropagation();preview(e.target.dataset.play);return;}
-    selecionarVoz(v);
-    $('stVoz').className='status';$('stVoz').textContent='Locutor escolhido: '+v.nome+'. Agora aperte “Gerar a locução”.';
-  };
-  gridV.appendChild(b);
+// ---------- vozes: grade lado a lado, playzinho ouve e escolhe ----------
+const CATS=[['todas','Todas'],['locutores','🎙️ Locutores'],['femininas','👩 Femininas'],['criancas','🧒 Crianças']];
+let catSel='todas';
+function montarVozes(){
+  const gridV=$('vozes');gridV.innerHTML='';
+  VOZES.filter(v=>catSel==='todas'||v.cat===catSel).forEach(v=>{
+    const b=document.createElement('button');b.className='card'+(v===vozSel?' sel':'');b.dataset.vid=v.id;
+    b.innerHTML=`<div class="t">${v.fav?'⭐ ':''}${v.nome}</div><div class="d">${v.desc}</div>`+
+      (v.amostra?`<span class="playbtn" data-play="${v.amostra}" title="Ouvir e escolher">▶</span>`
+                :`<span class="playbtn off" title="Amostra em breve">…</span>`);
+    b.onclick=e=>{
+      selecionarVoz(v);
+      if(e.target.dataset&&e.target.dataset.play)preview(e.target.dataset.play);
+      $('stVoz').className='status';
+      $('stVoz').textContent='Voz escolhida: '+v.nome+(v.amostra?'. Ouviu e gostou? Aperte “Usar esta voz e ir pra trilha”.':'. Amostra dela chega em breve; pra gerar a locução com ela já funciona.');
+    };
+    gridV.appendChild(b);
+  });
+}
+const catBar=$('catVozes');
+CATS.forEach(([id,nome])=>{
+  const b=document.createElement('button');b.className='chip'+(id===catSel?' sel':'');b.textContent=nome;
+  b.onclick=()=>{catSel=id;document.querySelectorAll('#catVozes .chip').forEach((c,i)=>c.classList.toggle('sel',CATS[i][0]===id));montarVozes();};
+  catBar.appendChild(b);
 });
+montarVozes();
+$('btnProximoPasso').onclick=()=>{
+  $('stVoz').className='status ok';
+  $('stVoz').textContent='✅ Voz escolhida: '+vozSel.nome+'. Agora a trilha, a vinheta e o efeito.';
+  $('trilha').scrollIntoView({behavior:'smooth'});
+};
 function selecionarVoz(v){
   vozSel=v;
-  document.querySelectorAll('#vozes .card').forEach((c,i)=>c.classList.toggle('sel',VOZES[i]===v));
+  document.querySelectorAll('#vozes .card').forEach(c=>c.classList.toggle('sel',c.dataset.vid===v.id));
 }
 function resolverAudio(src){return (window.AUDIOS&&window.AUDIOS[src])||encodeURI(src);}
 function preview(src){
