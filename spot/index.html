@@ -430,7 +430,9 @@ const TEMAS=[
   trilhas:['Institucional Clássica','Farmácia Suave','Loja Pop Animada'],vinhetas:['Suave de Abertura','Impacto'],efeitos:['Sinos','Fanfarra Curta'],
   dica:'Voz de respeito, trilha clássica, sem gritaria.'},
 ];
-let vozSel=VOZES[0], vozBlob=null, temaSel=TEMAS[0], modo='auto';
+let vozSel=VOZES[0], vozBlob=null, vozBlobChave='', temaSel=TEMAS[0], modo='auto';
+function chaveLocucao(texto){return texto+'|'+vozSel.id+'|'+temaSel.nome;}
+function locucaoDesatualizada(){const t=$('txt').value.trim();return !!vozBlob&&!!t&&vozBlobChave!==chaveLocucao(t);}
 let trilhaSel=TRILHAS[0], vinhetaSel=VINHETAS[0], efeitoSel=EFEITOS[0];
 let usaTrilha=true, usaVinheta=true, usaEfeito=true;
 
@@ -470,7 +472,7 @@ function montarVozes(){
       selecionarVoz(v);
       if(e.target.dataset&&e.target.dataset.play)preview(e.target.dataset.play);
       $('stVoz').className='status';
-      $('stVoz').textContent='Voz escolhida: '+v.nome+(v.amostra?'. Ouviu e gostou? Aperte “Usar esta voz e ir pra trilha”.':'. Amostra dela chega em breve; pra gerar a locução com ela já funciona.');
+      $('stVoz').textContent='Voz escolhida: '+v.nome+(locucaoDesatualizada()?'. A locução antiga era de outra voz: ao apertar ▶ Ouvir como está ficando, ela é gerada de novo com esta voz (se já tiver gerado essa versão antes, é de graça; versão nova gasta 1 das 10 do dia).':(v.amostra?'. Ouviu e gostou? Aperte “Usar esta voz e ir pra trilha”.':'. Amostra dela chega em breve; pra gerar a locução com ela já funciona.'));
     };
     gridV.appendChild(b);
   });
@@ -547,7 +549,7 @@ function idbCache(modo,chave,valor){return new Promise(res=>{
   }catch(e){res(null);}
 });}
 async function gerarLocucao(texto){
-  const chave=texto+'|'+vozSel.id+'|'+temaSel.nome;
+  const chave=chaveLocucao(texto);
   if(cacheGeradas.has(chave)){ultimaDoCache=true;return cacheGeradas.get(chave);}
   const guardado=await idbCache('ler',chave);
   if(guardado){ultimaDoCache=true;cacheGeradas.set(chave,guardado);return guardado;}
@@ -555,7 +557,7 @@ async function gerarLocucao(texto){
   const r=await fetch('https://meu-ingles-livid.vercel.app/api/gemini-tts',{method:'POST',
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify({text:texto,voice:vozSel.id,lang:'pt-BR',
-      style:temaSel.estilo||'Locutor brasileiro de propaganda: potente, forte, animado, ritmo rápido e marcado, muita emoção.'})});
+      style:(vozSel.id===temaSel.voz?temaSel.estilo:'Fale em português brasileiro no estilo natural desta voz ('+vozSel.nome+': '+vozSel.desc+'), propaganda clara e bem interpretada, sem trocar de personagem.')})});
   const data=await r.json().catch(()=>({}));
   if(!r.ok||!data.audio){const e=new Error('gerar');e.data=data;e.status=r.status;throw e;}
   const blob=audioDoServidor(data);cacheGeradas.set(chave,blob);idbCache('gravar',chave,blob);return blob;
@@ -585,7 +587,7 @@ async function acaoGerarManual(){
   if(!texto){$('stVoz').className='status err';$('stVoz').textContent='Escreva o comercial no passo 1 primeiro.';$('texto').scrollIntoView({behavior:'smooth'});return;}
   $('btnGerar').disabled=true;$('stVoz').className='status';$('stVoz').textContent='🎙️ Gerando com '+vozSel.nome+'...';
   try{
-    vozBlob=await gerarLocucao(texto);
+    vozBlob=await gerarLocucao(texto);vozBlobChave=chaveLocucao(texto);
     const p=$('playerVoz');p.src=URL.createObjectURL(vozBlob);p.style.display='block';p.play().catch(()=>{});
     $('stVoz').className='status ok';
     $('stVoz').textContent=(ultimaDoCache?'✅ Essa você já tinha gerado: ouviu de novo de graça, sem gastar geração. ':'✅ Locução pronta! Essa gastou 1 das 10 gerações de hoje. ')+'Ouça quantas vezes quiser. Se tocar em outro tema, a sua propaganda vira aquele tema na hora. Depois desça pra trilha e mixagem.';
@@ -602,7 +604,7 @@ async function acaoOuvirTexto(){
   $('stTexto').className='status';
   $('stTexto').textContent='🎙️ Gerando a locução com '+vozSel.nome+'...';
   try{
-    vozBlob=await gerarLocucao(texto);
+    vozBlob=await gerarLocucao(texto);vozBlobChave=chaveLocucao(texto);
     const url=URL.createObjectURL(vozBlob);
     const p=$('playerTexto');p.src=url;p.style.display='block';p.play().catch(()=>{});
     const pv=$('playerVoz');pv.src=url;pv.style.display='block';
@@ -659,6 +661,11 @@ function atualizarCardMontagem(){
 let remixTimer=null;
 function agendarRemix(){
   if(!vozBlob)return;
+  if(locucaoDesatualizada()){
+    const st=$('stMontagem');st.className='status';
+    st.textContent='🎙️ Você trocou a voz pra '+vozSel.nome+'. Aperte ▶ Ouvir como está ficando que a locução é gerada com essa voz e já sai montada com a trilha escolhida.';
+    return;
+  }
   clearTimeout(remixTimer);
   remixTimer=setTimeout(async()=>{
     try{const mix=await mixar();const url=URL.createObjectURL(mix.blob);
@@ -749,7 +756,7 @@ async function tocarTema(t){
   const anterior=vozBlob;
   try{
     const novo=await gerarLocucao(texto);
-    vozBlob=novo;
+    vozBlob=novo;vozBlobChave=chaveLocucao(texto);
     const url=URL.createObjectURL(novo);
     for(const id of ['playerTexto','playerVoz']){
       const p=$(id);p.src=url;p.style.display='block';
@@ -842,8 +849,15 @@ async function ouvirFicando(playerId,stEl,btn){
   }
   pararAmostra();
   if(btn)btn.disabled=true;
-  if(stEl){stEl.className='status';stEl.textContent='🔊 Montando com o que você já escolheu...';}
   try{
+    if(locucaoDesatualizada()){
+      const texto=$('txt').value.trim();
+      if(stEl){stEl.className='status';stEl.textContent='🎙️ Trocou a voz: gerando a locução com '+vozSel.nome+'... Se essa versão já foi gerada antes, é de graça; se for nova, gasta 1 das 10 gerações de hoje.';}
+      vozBlob=await gerarLocucao(texto);vozBlobChave=chaveLocucao(texto);
+      const urlVoz=URL.createObjectURL(vozBlob);
+      for(const id of ['playerTexto','playerVoz']){const pv=$(id);pv.src=urlVoz;pv.style.display='block';}
+    }
+    if(stEl){stEl.className='status';stEl.textContent='🔊 Montando com o que você já escolheu...';}
     const {blob,total}=await mixar();
     const url=URL.createObjectURL(blob);
     const p=$(playerId);p.src=url;p.style.display='block';p.play().catch(()=>{});
@@ -851,7 +865,7 @@ async function ouvirFicando(playerId,stEl,btn){
     if(stEl){stEl.className='status ok';
       stEl.textContent='✅ Assim está ficando ('+Math.round(total)+' segundos): '+resumoMontagem()+
         '. Deixe ou tire trilha, vinheta e efeito no card 🎚️ e aperte de novo — ouvir é de graça. Gostou? É só baixar.';}
-  }catch(e){if(stEl){stEl.className='status err';stEl.textContent='Erro na mixagem: '+e.message;}}
+  }catch(e){if(stEl){if(e&&e.data!==undefined)mostrarErro(stEl,e.data,e.status,()=>ouvirFicando(playerId,stEl,btn));else{stEl.className='status err';stEl.textContent='Erro na mixagem: '+e.message;}}}
   finally{if(btn)btn.disabled=false;}
 }
 document.querySelectorAll('[data-ficando]').forEach(btn=>{
@@ -875,7 +889,7 @@ async function acaoAuto(){
   $('stAuto').className='status';
   $('stAuto').textContent='✨ Montando pra você...\n1/3 Escolhi locutor, trilha e efeitos do tema '+temaSel.nome+'\n2/3 Gerando a locução com '+vozSel.nome+'...';
   try{
-    vozBlob=await gerarLocucao(texto);
+    vozBlob=await gerarLocucao(texto);vozBlobChave=chaveLocucao(texto);
     $('stAuto').textContent='✨ Montando pra você...\n✅ Locução pronta\n3/3 Mixando com a trilha...';
     const {blob,total}=await mixar();
     const url=URL.createObjectURL(blob);
