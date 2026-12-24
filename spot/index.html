@@ -79,6 +79,16 @@ textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(25
 .playbtn:active{background:rgba(255,179,0,.32)}
 .playbtn.off{opacity:.45;color:var(--mut);border-color:var(--line);background:transparent;font-size:13px;padding-left:0}
 .catbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:560px){.grid2{grid-template-columns:repeat(3,1fr)}}
+.grid2 .card{padding:14px 12px;text-align:center;position:relative}
+.grid2 .card .t{font-size:14px;min-height:36px;display:flex;align-items:center;justify-content:center}
+.grid2 .card .d{font-size:11.5px}
+.grid2 .card.sel::after{content:'✓';position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;
+  background:var(--acc);color:#201300;font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center}
+.grid2 .card .ind{display:none;position:absolute;top:6px;left:6px;font-size:13px}
+.grid2 .card.indicado .ind{display:block}
+.ficando{background:linear-gradient(120deg,#00c2ff,#7c4dff)!important;box-shadow:0 10px 26px rgba(0,194,255,.35)!important}
 .catbar .chip{padding:9px 15px;font-size:13px}
 .card{background:linear-gradient(160deg,var(--card2),#16213d);border:2px solid var(--line);
   border-radius:17px;padding:14px;cursor:pointer;text-align:left;color:var(--txt);font:inherit;width:100%;
@@ -152,7 +162,7 @@ body.manual section.manual-only{display:block}
 <header>
   <div class="logo"><span class="mark">🎙️</span>Spot <span>do Claudio</span></div>
   <nav>
-    <a href="#texto">Texto</a><a href="#tema">Tema</a><a href="#voz">Voz</a><a href="#trilha">Trilha</a><a href="#final">Finalizar</a>
+    <a href="#texto">Texto</a><a href="#tema">Tema</a><a href="#voz">Voz</a><a href="#trilha">Trilha</a><a href="#vinheta">Vinheta</a><a href="#efeito">Efeito</a><a href="#final">Baixar</a>
   </nav>
 </header>
 <main>
@@ -216,35 +226,47 @@ body.manual section.manual-only{display:block}
   </section>
 
   <section id="trilha" class="manual-only">
-    <h2><span class="num">4</span> Trilha, vinheta e efeitos</h2>
-    <p class="sub" id="trilhaSub">Trilhas próprias prontas. Vinhetas e efeitos do seu pack entram em breve. Toque em ▶ pra ouvir antes.</p>
-    <label>🎵 Trilha de fundo</label>
-    <div class="row"><select id="selTrilha"></select><button class="play" id="playTrilha">▶ Ouvir</button></div>
-    <label>📣 Vinheta de abertura</label>
-    <div class="row"><select id="selVinheta"></select><button class="play" id="playVinheta">▶ Ouvir</button></div>
-    <label>✨ Efeito de fechamento</label>
-    <div class="row"><select id="selEfeito"></select><button class="play" id="playEfeito">▶ Ouvir</button></div>
-    <audio id="playerPreview" controls style="display:none"></audio>
+    <h2><span class="num">4</span> Trilha de fundo 🎵</h2>
+    <p class="sub">Toque numa trilha pra <b>ouvir e já escolher</b> (de graça). Tocou de novo, para. As com ⭐ são as indicadas pro tema que você escolheu — mas pode usar qualquer uma.</p>
+    <div class="grid2" id="trilhas"></div>
+    <button class="big ficando" data-ficando="playerFicando4">▶ Ouvir como está ficando</button>
+    <audio id="playerFicando4" controls style="display:none"></audio>
+    <div class="status" data-stficando></div>
+  </section>
+
+  <section id="vinheta" class="manual-only">
+    <h2><span class="num">5</span> Vinheta de abertura 📣</h2>
+    <p class="sub">É aquele somzinho que chama atenção <b>antes</b> do locutor falar. Toque pra ouvir e escolher, ou deixe <b>Sem vinheta</b>.</p>
+    <div class="grid2" id="vinhetas"></div>
+    <button class="big ficando" data-ficando="playerFicando5">▶ Ouvir como está ficando</button>
+    <audio id="playerFicando5" controls style="display:none"></audio>
+    <div class="status" data-stficando></div>
+  </section>
+
+  <section id="efeito" class="manual-only">
+    <h2><span class="num">6</span> Efeito de fechamento ✨</h2>
+    <p class="sub">Um som no <b>final</b> da propaganda, depois que o locutor termina. Toque pra ouvir e escolher, ou deixe <b>Sem efeito</b>.</p>
+    <div class="grid2" id="efeitos"></div>
+    <button class="big ficando" data-ficando="playerFicando6">▶ Ouvir como está ficando</button>
+    <audio id="playerFicando6" controls style="display:none"></audio>
+    <div class="status" data-stficando></div>
   </section>
 
   <section id="final" class="manual-only">
-    <h2><span class="num">5</span> Mixagem e finalizar</h2>
-    <p class="sub">A música abaixa sozinha embaixo da voz. Ajuste se quiser e gere o áudio final.</p>
+    <h2><span class="num">7</span> Ouvir tudo e baixar ⬇️</h2>
+    <p class="sub">A música abaixa sozinha embaixo da voz. Ouça como ficou e, se gostou, baixe a propaganda pronta.</p>
     <label>Volume da trilha embaixo da voz: <span id="volLbl">25%</span></label>
     <input type="range" id="volTrilha" min="0" max="70" value="25">
-    <label class="check"><input type="checkbox" id="usaVinheta" checked> Vinheta na abertura</label>
-    <label class="check"><input type="checkbox" id="usaEfeito" checked> Efeito no fechamento</label>
-    <button class="big" id="btnMix">▶️ Ouvir o conjunto (voz + trilha)</button>
-    <div class="status" id="stMix">Quando a locução estiver pronta, aperte aqui pra ouvir a propaganda montada inteira. Gostou? Baixe logo abaixo.</div>
+    <button class="big ficando" id="btnMix">▶ Ouvir como está ficando</button>
+    <div class="status" id="stMix">Quando a locução estiver pronta, aperte aqui pra ouvir a propaganda montada inteira: vinheta + voz + trilha + efeito. Gostou? Baixe logo abaixo.</div>
     <audio id="playerFinal" controls style="display:none"></audio>
-    <a id="btnBaixar" class="big big2" style="display:block;text-align:center;text-decoration:none;opacity:.45;pointer-events:none" download="propaganda.wav">⬇️ Baixar o áudio final</a>
-    <small class="note">O arquivo final sai em WAV (qualidade máxima, toca em qualquer lugar e manda no WhatsApp).</small>
+    <a id="btnBaixar" class="big big2" style="display:block;text-align:center;text-decoration:none;opacity:.45;pointer-events:none" download="propaganda.wav">⬇️ Baixar a propaganda</a>
+    <small class="note">O arquivo final sai em WAV (qualidade máxima, toca em qualquer lugar e manda no WhatsApp). Ouvir e trocar trilha, vinheta e efeito é de graça — só gerar locução nova gasta geração.</small>
   </section>
 </main>
 <div id="barraFinal">
   <a id="btnBaixarBarra" class="big" download="propaganda.wav">⬇️ Baixar o áudio final</a>
 </div>
-<script src="catalogo-pack.js"></script>
 <script src="audios1.js"></script>
 <script src="audios2.js"></script>
 <script src="audios3.js"></script>
@@ -261,6 +283,15 @@ body.manual section.manual-only{display:block}
 <script src="audios14.js"></script>
 <script src="audios15.js"></script>
 <script src="audios16.js"></script>
+<script src="audios17.js"></script>
+<script src="audios18.js"></script>
+<script src="audios19.js"></script>
+<script src="audios20.js"></script>
+<script src="audios21.js"></script>
+<script src="audios22.js"></script>
+<script src="audios23.js"></script>
+<script src="audios24.js"></script>
+<script src="audios25.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const VOZES=[
@@ -287,25 +318,70 @@ const VOZES=[
  {id:'voice_zgebd6dxbvto',nome:'Criança Animada Festa',desc:'Pra festa de criança',cat:'criancas',amostra:'amostras/voz-custom-crianca-animada-festa-2026-12-23.mp3'},
  {id:'voice_4nogo1ie5m1o',nome:'Criança Menina Festa',desc:'Menina alegre pra festa',cat:'criancas',amostra:'amostras/voz-custom-crianca-menina-festa-2026-12-23.mp3'},
 ];
-const TRILHAS_PROPRIAS=[
- {name:'Comercial Animada Varejo (própria)',file:'trilhas/trilha-propria-comercial-animada-varejo-2026-12-22.mp3'},
- {name:'Chamada Carro de Som (própria)',file:'trilhas/trilha-propria-chamada-carro-de-som-2026-12-22.mp3'},
- {name:'Alegre Samba-Pop (própria)',file:'trilhas/trilha-propria-alegre-samba-pop-2026-12-22.mp3'},
- {name:'Institucional Clássica (própria)',file:'trilhas/trilha-propria-institucional-classica-2026-12-22.mp3'},
+const TRILHAS=[
+ {nome:'Chamada Carro de Som',desc:'Fanfarra de rua, metais',file:'trilhas/trilha-propria-chamada-carro-de-som-2026-12-22.mp3'},
+ {nome:'Rua Animada',desc:'Marcha animada de rua',file:'trilhas/trilha-propria-rua-animada.mp3'},
+ {nome:'Feirão Supermercado',desc:'Explosiva pra preço e oferta',file:'trilhas/trilha-propria-feirao-supermercado.mp3'},
+ {nome:'Comercial Animada Varejo',desc:'Varejo animado, bateria firme',file:'trilhas/trilha-propria-comercial-animada-varejo-2026-12-22.mp3'},
+ {nome:'Loja Pop Animada',desc:'Pop alegre de loja',file:'trilhas/trilha-propria-loja-pop.mp3'},
+ {nome:'Promoção Festa',desc:'Festa e desconto',file:'trilhas/trilha-propria-promocao-festa.mp3'},
+ {nome:'Alegre Samba-Pop',desc:'Samba-pop com swing',file:'trilhas/trilha-propria-alegre-samba-pop-2026-12-22.mp3'},
+ {nome:'Farmácia Suave',desc:'Calma, piano e cordas',file:'trilhas/trilha-propria-farmacia-suave.mp3'},
+ {nome:'Veterinária Carinho',desc:'Acolhedora, violão e flauta',file:'trilhas/trilha-propria-veterinaria-carinho.mp3'},
+ {nome:'Festa de Criança',desc:'Alegre pra criançada',file:'trilhas/trilha-propria-festa-crianca.mp3'},
+ {nome:'Natal Alegre',desc:'Sinos e clima de Natal',file:'trilhas/trilha-propria-natal-alegre.mp3'},
+ {nome:'Institucional Clássica',desc:'Elegante, piano e cordas',file:'trilhas/trilha-propria-institucional-classica-2026-12-22.mp3'},
 ];
-const pack=window.CATALOGO_PACK||[];
+const VINHETAS=[
+ {nome:'Fanfarra de Abertura',desc:'Metais subindo, chama o bairro',file:'vinhetas/vinheta-fanfarra-abertura.mp3'},
+ {nome:'Chamada de Rua',desc:'Caixa e metais, atenção!',file:'vinhetas/vinheta-chamada-rua.mp3'},
+ {nome:'Impacto',desc:'Batida forte de abertura',file:'vinhetas/vinheta-impacto.mp3'},
+ {nome:'Festa de Abertura',desc:'Marimba e palmas',file:'vinhetas/vinheta-festa-abertura.mp3'},
+ {nome:'Suave de Abertura',desc:'Piano e sinos, calma',file:'vinhetas/vinheta-suave-abertura.mp3'},
+ {nome:'Carinho Pet',desc:'Violão e flauta, fofinha',file:'vinhetas/vinheta-carinho-pet.mp3'},
+ {nome:'Natal Sinos',desc:'Sinos de Natal',file:'vinhetas/vinheta-natal-sinos.mp3'},
+];
+const EFEITOS=[
+ {nome:'Apito',desc:'Apito de chamada',file:'efeitos/efeito-apito.mp3'},
+ {nome:'Buzina de Carro',desc:'Buzina no final',file:'efeitos/efeito-buzina-carro.mp3'},
+ {nome:'Fanfarra Curta',desc:'Fechamento com metais',file:'efeitos/efeito-fanfarra-curta.mp3'},
+ {nome:'Caixa Registradora',desc:'Som de venda feita',file:'efeitos/efeito-caixa-registradora.mp3'},
+ {nome:'Palmas',desc:'Palmas de festa',file:'efeitos/efeito-palmas.mp3'},
+ {nome:'Virada de Tambor',desc:'Virada e batida final',file:'efeitos/efeito-virada-tambor.mp3'},
+ {nome:'Sinos',desc:'Sinos suaves',file:'efeitos/efeito-sinos.mp3'},
+ {nome:'Guizo Pet',desc:'Guizinho de bichinho',file:'efeitos/efeito-guizo-pet.mp3'},
+];
 const TEMAS=[
- {nome:'🚗 Carro de som',estilo:'Locutor brasileiro de carro de som: potente, forte, animado, ritmo rápido e marcado, muita emoção, chamando o bairro. Nunca calmo, lento ou macio.',voz:'voice_r5fer4fx0i10',trilha:'Chamada Carro de Som',vinheta:'Aumente o volume',efeito:'apito',dica:'Voz grave com emoção, fanfarra de rua e vinheta de abertura chamando o bairro.'},
- {nome:'🛒 Supermercado',estilo:'Locutor brasileiro de feirão de supermercado: explosivo, animado, ritmo rápido, ênfase forte nos preços e ofertas. Nunca calmo ou lento.',voz:'voice_f5hruqwghtou',trilha:'Comercial Animada',vinheta:'TODO MUNDO OUVE',efeito:'uau',dica:'Feirão explosivo pra preço e oferta do dia.'},
- {nome:'👕 Loja / Varejo',estilo:'Locutor brasileiro comercial de loja: forte, animado, confiante, ritmo marcado, convidando pra entrar e aproveitar. Nunca calmo ou lento.',voz:'voice_temxcuqm2vup',trilha:'Comercial Animada',vinheta:'LANÇAMENTO',efeito:'uepa',dica:'Locutor master com trilha comercial animada.'},
- {nome:'🎉 Promoção',estilo:'Locutor brasileiro de promoção: alegre, animado, ritmo rápido e festivo, muita energia nas ofertas.',voz:'voice_g6iga0z753bq',trilha:'Alegre Samba-Pop',vinheta:'A festa',efeito:'uau',dica:'Super promoções com ritmo alegre.'},
- {nome:'🎄 Natal',estilo:'Locutor brasileiro natalino: animado e caloroso, ritmo alegre de festa de fim de ano, convidando as famílias.',voz:'voice_5x0fghdxo8cu',trilha:'natal',vinheta:'natal',efeito:'natal',dica:'Ritmo natalino; trilha de Natal do pack em breve.'},
- {nome:'💊 Farmácia / Suave',estilo:'Locutora brasileira suave e carinhosa, calma e acolhedora, ritmo tranquilo e claro, transmitindo confiança e cuidado. Sem gritaria, sem pressa.',voz:'voice_k0xhs9jm6197',trilha:'Institucional Clássica',vinheta:'',efeito:'',dica:'Voz feminina suave e carinhosa, trilha calma, sem gritaria.'},
- {nome:'🎂 Festa de Criança',estilo:'Voz de personagem de festa infantil: aguda, alegre e animada, ritmo divertido, chamando a criançada pra brincar.',voz:'voice_zgebd6dxbvto',trilha:'Alegre Samba-Pop',vinheta:'A festa',efeito:'uau',dica:'Voz de criança animada com ritmo alegre de festa.'},
- {nome:'🐶 Veterinária / Pet',estilo:'Locutora brasileira acolhedora e animada, carinhosa com quem ama o pet, ritmo claro e confiante, transmitindo cuidado e urgência quando precisa. Sem gritaria.',voz:'voice_k0xhs9jm6197',trilha:'Institucional Clássica',vinheta:'',efeito:'',dica:'Voz suave e acolhedora pra quem ama o bichinho, trilha calma e confiança.'},
- {nome:'🏛️ Institucional',estilo:'Locutor brasileiro institucional: voz de respeito, firme e clara, ritmo pausado e confiante, sem gritaria.',voz:'voice_v8lhofqitzyj',trilha:'Institucional Clássica',vinheta:'O som da cidade',efeito:'',dica:'Voz de respeito, trilha clássica, sem gritaria.'},
+ {nome:'🚗 Carro de som',estilo:'Locutor brasileiro de carro de som: potente, forte, animado, ritmo rápido e marcado, muita emoção, chamando o bairro. Nunca calmo, lento ou macio.',voz:'voice_r5fer4fx0i10',
+  trilhas:['Chamada Carro de Som','Rua Animada','Comercial Animada Varejo'],vinhetas:['Fanfarra de Abertura','Chamada de Rua','Impacto'],efeitos:['Apito','Buzina de Carro','Fanfarra Curta'],
+  dica:'Voz grave com emoção, fanfarra de rua e vinheta chamando o bairro.'},
+ {nome:'🛒 Supermercado',estilo:'Locutor brasileiro de feirão de supermercado: explosivo, animado, ritmo rápido, ênfase forte nos preços e ofertas. Nunca calmo ou lento.',voz:'voice_f5hruqwghtou',
+  trilhas:['Feirão Supermercado','Comercial Animada Varejo','Promoção Festa'],vinhetas:['Impacto','Fanfarra de Abertura','Chamada de Rua'],efeitos:['Caixa Registradora','Apito','Fanfarra Curta'],
+  dica:'Feirão explosivo pra preço e oferta do dia.'},
+ {nome:'👕 Loja / Varejo',estilo:'Locutor brasileiro comercial de loja: forte, animado, confiante, ritmo marcado, convidando pra entrar e aproveitar. Nunca calmo ou lento.',voz:'voice_temxcuqm2vup',
+  trilhas:['Loja Pop Animada','Comercial Animada Varejo','Alegre Samba-Pop'],vinhetas:['Festa de Abertura','Fanfarra de Abertura','Impacto'],efeitos:['Caixa Registradora','Palmas','Fanfarra Curta'],
+  dica:'Locutor master com trilha comercial animada.'},
+ {nome:'🎉 Promoção',estilo:'Locutor brasileiro de promoção: alegre, animado, ritmo rápido e festivo, muita energia nas ofertas.',voz:'voice_g6iga0z753bq',
+  trilhas:['Promoção Festa','Alegre Samba-Pop','Loja Pop Animada'],vinhetas:['Festa de Abertura','Impacto','Fanfarra de Abertura'],efeitos:['Palmas','Caixa Registradora','Virada de Tambor'],
+  dica:'Super promoções com ritmo alegre.'},
+ {nome:'🎄 Natal',estilo:'Locutor brasileiro natalino: animado e caloroso, ritmo alegre de festa de fim de ano, convidando as famílias.',voz:'voice_5x0fghdxo8cu',
+  trilhas:['Natal Alegre','Alegre Samba-Pop','Institucional Clássica'],vinhetas:['Natal Sinos','Suave de Abertura','Festa de Abertura'],efeitos:['Sinos','Palmas','Fanfarra Curta'],
+  dica:'Sinos, clima de Natal e convite pras famílias.'},
+ {nome:'💊 Farmácia / Suave',estilo:'Locutora brasileira suave e carinhosa, calma e acolhedora, ritmo tranquilo e claro, transmitindo confiança e cuidado. Sem gritaria, sem pressa.',voz:'voice_k0xhs9jm6197',
+  trilhas:['Farmácia Suave','Institucional Clássica','Veterinária Carinho'],vinhetas:['Suave de Abertura','Carinho Pet'],efeitos:['Sinos'],
+  dica:'Voz feminina suave e carinhosa, trilha calma, sem gritaria.'},
+ {nome:'🎂 Festa de Criança',estilo:'Voz de personagem de festa infantil: aguda, alegre e animada, ritmo divertido, chamando a criançada pra brincar.',voz:'voice_zgebd6dxbvto',
+  trilhas:['Festa de Criança','Promoção Festa','Alegre Samba-Pop'],vinhetas:['Festa de Abertura','Fanfarra de Abertura'],efeitos:['Palmas','Apito','Virada de Tambor'],
+  dica:'Voz de criança animada com ritmo alegre de festa.'},
+ {nome:'🐶 Veterinária / Pet',estilo:'Locutora brasileira acolhedora e animada, carinhosa com quem ama o pet, ritmo claro e confiante, transmitindo cuidado e urgência quando precisa. Sem gritaria.',voz:'voice_k0xhs9jm6197',
+  trilhas:['Veterinária Carinho','Farmácia Suave','Alegre Samba-Pop'],vinhetas:['Carinho Pet','Suave de Abertura'],efeitos:['Guizo Pet','Sinos'],
+  dica:'Voz suave e acolhedora pra quem ama o bichinho, trilha calma e confiança.'},
+ {nome:'🏛️ Institucional',estilo:'Locutor brasileiro institucional: voz de respeito, firme e clara, ritmo pausado e confiante, sem gritaria.',voz:'voice_v8lhofqitzyj',
+  trilhas:['Institucional Clássica','Farmácia Suave','Loja Pop Animada'],vinhetas:['Suave de Abertura','Impacto'],efeitos:['Sinos','Fanfarra Curta'],
+  dica:'Voz de respeito, trilha clássica, sem gritaria.'},
 ];
 let vozSel=VOZES[0], vozBlob=null, temaSel=TEMAS[0], modo='auto';
+let trilhaSel=TRILHAS[0], vinhetaSel=VINHETAS[0], efeitoSel=EFEITOS[0];
 
 // ---------- modos ----------
 function setModo(m){
@@ -497,44 +573,55 @@ function liberarBaixar(url){
   document.body.classList.add('comBarra');
 }
 
-// ---------- catálogos ----------
-function encherSelect(sel,itens,vazio){
-  sel.innerHTML='';
-  if(vazio){const o=document.createElement('option');o.value='';o.textContent=vazio;sel.appendChild(o);}
-  itens.forEach(it=>{const o=document.createElement('option');o.value=it.file;o.textContent=it.name+(it.dur?` (${Math.round(it.dur)}s)`:'');sel.appendChild(o);});
+// ---------- catálogos: grades de cartões, tocar ouve e escolhe ----------
+function montarGrade(idBox,itens,getSel,setSel,semNome){
+  const box=$(idBox);box.innerHTML='';
+  const todos=semNome?[{nome:semNome,desc:'Não colocar nada',file:''},...itens]:itens;
+  todos.forEach(it=>{
+    const b=document.createElement('button');
+    b.className='card'+(getSel()===it||(!getSel()&&!it.file)?' sel':'');
+    b.dataset.nome=it.nome;
+    b.innerHTML='<span class="ind">⭐</span><div class="t">'+it.nome+'</div><div class="d">'+it.desc+'</div>'+
+      (it.file?'<span class="playbtn">▶</span>':'<span class="playbtn off">—</span>');
+    b.onclick=()=>{
+      setSel(it.file?it:null);
+      box.querySelectorAll('.card').forEach(c=>c.classList.toggle('sel',c===b));
+      if(it.file)tocarAmostra(it.file,'cat:'+it.file); else pararAmostra();
+    };
+    box.appendChild(b);
+  });
 }
-encherSelect($('selTrilha'),[...TRILHAS_PROPRIAS,...pack.filter(x=>x.cat==='trilhas'||x.cat==='natal')]);
-encherSelect($('selVinheta'),pack.filter(x=>x.cat==='vinhetas'||x.cat==='natal'),'Sem vinheta');
-encherSelect($('selEfeito'),pack.filter(x=>x.cat==='efeitos'||x.cat==='natal'),'Sem efeito');
-$('playTrilha').onclick=()=>preview($('selTrilha').value);
-$('playVinheta').onclick=()=>preview($('selVinheta').value);
-$('playEfeito').onclick=()=>preview($('selEfeito').value);
-function escolherPorTrecho(sel,trecho){
-  if(!trecho)return false;
-  const t=trecho.toLowerCase();
-  for(const o of sel.options){if(o.textContent.toLowerCase().includes(t)){sel.value=o.value;return true;}}
-  return false;
+function montarCatalogos(){
+  montarGrade('trilhas',TRILHAS,()=>trilhaSel,v=>trilhaSel=v);
+  montarGrade('vinhetas',VINHETAS,()=>vinhetaSel,v=>vinhetaSel=v,'Sem vinheta');
+  montarGrade('efeitos',EFEITOS,()=>efeitoSel,v=>efeitoSel=v,'Sem efeito');
+  marcarIndicadas();
 }
-function nomeSelecionado(sel){
-  const o=sel.options[sel.selectedIndex];
-  return o?o.textContent.replace(/\s*\(\d+s\)$/,''):'—';
+function marcarIndicadas(){
+  const marca=(idBox,lista)=>{
+    document.querySelectorAll('#'+idBox+' .card').forEach(c=>
+      c.classList.toggle('indicado',(lista||[]).includes(c.dataset.nome)));
+  };
+  marca('trilhas',temaSel.trilhas);marca('vinhetas',temaSel.vinhetas);marca('efeitos',temaSel.efeitos);
 }
+montarCatalogos();
 
 // ---------- temas ----------
 function aplicarTema(t,mostrar){
   temaSel=t;
   document.querySelectorAll('#temas .chip').forEach((c,i)=>c.classList.toggle('sel',TEMAS[i]===t));
   const v=VOZES.find(x=>x.id===t.voz);if(v)selecionarVoz(v);
-  escolherPorTrecho($('selTrilha'),t.trilha);
-  escolherPorTrecho($('selVinheta'),t.vinheta);
-  escolherPorTrecho($('selEfeito'),t.efeito);
+  trilhaSel=TRILHAS.find(x=>x.nome===t.trilhas[0])||TRILHAS[0];
+  vinhetaSel=VINHETAS.find(x=>x.nome===t.vinhetas[0])||null;
+  efeitoSel=EFEITOS.find(x=>x.nome===t.efeitos[0])||null;
+  montarCatalogos();
   if(mostrar!==false){
     const s=$('sugestao');s.style.display='block';
-    s.innerHTML=`<b>Indicação do tema ${t.nome}:</b> ${t.dica}<br>`+
-      `Locutor <b>${vozSel.nome}</b>, trilha <b>${nomeSelecionado($('selTrilha'))}</b>`+
-      ($('selVinheta').value?`, vinheta <b>${nomeSelecionado($('selVinheta'))}</b>`:'')+
-      ($('selEfeito').value?`, efeito <b>${nomeSelecionado($('selEfeito'))}</b>`:'')+
-      `.<br><b>▶ Amostra grátis tocando:</b> é assim que esse tema soa. Gostou? Aperte “Ouvir a locução” ou “Montar minha propaganda” pra gerar com o seu texto (gasta 1 das 10 de hoje). Não gostou? Toque em outro tema e ouça, sem gastar nada.`;
+    s.innerHTML=`<b>Tema ${t.nome}:</b> ${t.dica}<br>`+
+      `Locutor <b>${vozSel.nome}</b> · Trilha <b>${trilhaSel.nome}</b>`+
+      (vinhetaSel?` · Vinheta <b>${vinhetaSel.nome}</b>`:'')+
+      (efeitoSel?` · Efeito <b>${efeitoSel.nome}</b>`:'')+
+      `.<br><b>▶ Amostra grátis tocando.</b> No modo “Eu monto” você troca trilha, vinheta e efeito ouvindo um por um, sem gastar nada. Só gerar a locução com o seu texto gasta 1 das 10 de hoje.`;
     s.scrollIntoView({behavior:'smooth',block:'nearest'});
     if(vozSel.amostra)tocarAmostra(vozSel.amostra,'tema:'+t.nome);
   }
@@ -556,9 +643,9 @@ async function decode(ctx,src){
 async function mixar(){
   const AC=window.AudioContext||window.webkitAudioContext;const tmp=new AC();
   const voz=await decode(tmp,vozBlob);
-  const trilha=await decode(tmp,$('selTrilha').value);
-  const vin=$('usaVinheta').checked&&$('selVinheta').value?await decode(tmp,$('selVinheta').value).catch(()=>null):null;
-  const efe=$('usaEfeito').checked&&$('selEfeito').value?await decode(tmp,$('selEfeito').value).catch(()=>null):null;
+  const trilha=await decode(tmp,trilhaSel.file);
+  const vin=vinhetaSel?await decode(tmp,vinhetaSel.file).catch(()=>null):null;
+  const efe=efeitoSel?await decode(tmp,efeitoSel.file).catch(()=>null):null;
   const abertura=vin?Math.min(vin.duration,4):1.2;
   const total=abertura+voz.duration+2.2;
   const off=new OfflineAudioContext(2,Math.ceil(total*44100),44100);
@@ -588,20 +675,34 @@ function bufferToWav(buffer){
   let o=44;for(let i=0;i<buffer.length;i++){for(const s of [L[i],R[i]]){const x=Math.max(-1,Math.min(1,s));v.setInt16(o,x<0?x*0x8000:x*0x7FFF,true);o+=2;}}
   return new Blob([ab],{type:'audio/wav'});
 }
-async function acaoMixManual(){
-  if(!vozBlob){$('stMix').className='status err';$('stMix').textContent='Aperte ▶️ Ouvir a locução no passo 1 primeiro.';$('voz').scrollIntoView({behavior:'smooth'});return;}
-  $('btnMix').disabled=true;$('stMix').className='status';$('stMix').textContent='🔊 Mixando...';
+async function ouvirFicando(playerId,stEl,btn){
+  if(!vozBlob){
+    const msg='Primeiro gere a locução: escreva o texto no passo 1 e aperte ▶️ Ouvir a locução. Depois volte aqui que eu monto com trilha, vinheta e efeito.';
+    if(stEl){stEl.className='status err';stEl.textContent=msg;}
+    $('texto').scrollIntoView({behavior:'smooth'});return;
+  }
+  pararAmostra();
+  if(btn)btn.disabled=true;
+  if(stEl){stEl.className='status';stEl.textContent='🔊 Montando com o que você já escolheu...';}
   try{
     const {blob,total}=await mixar();
     const url=URL.createObjectURL(blob);
-    const p=$('playerFinal');p.src=url;p.style.display='block';p.play().catch(()=>{});
+    const p=$(playerId);p.src=url;p.style.display='block';p.play().catch(()=>{});
     liberarBaixar(url);
-    $('stMix').className='status ok';
-    $('stMix').textContent='✅ Propaganda pronta ('+Math.round(total)+' segundos)! Ouça e baixe pra tocar no carro de som ou mandar no WhatsApp.';
-  }catch(e){$('stMix').className='status err';$('stMix').textContent='Erro na mixagem: '+e.message;}
-  finally{$('btnMix').disabled=false;}
+    if(stEl){stEl.className='status ok';
+      stEl.textContent='✅ Assim está ficando ('+Math.round(total)+' segundos): '+
+        (vinhetaSel?'vinheta '+vinhetaSel.nome+' + ':'')+'voz de '+vozSel.nome+' + trilha '+trilhaSel.nome+
+        (efeitoSel?' + efeito '+efeitoSel.nome:'')+'. Troque o que quiser e aperte de novo — ouvir é de graça. Gostou? Baixe no passo 7.';}
+  }catch(e){if(stEl){stEl.className='status err';stEl.textContent='Erro na mixagem: '+e.message;}}
+  finally{if(btn)btn.disabled=false;}
 }
-$('btnMix').onclick=acaoMixManual;
+document.querySelectorAll('[data-ficando]').forEach(btn=>{
+  btn.onclick=()=>{
+    const st=btn.parentElement.querySelector('[data-stficando]');
+    ouvirFicando(btn.dataset.ficando,st,btn);
+  };
+});
+$('btnMix').onclick=()=>ouvirFicando('playerFinal',$('stMix'),$('btnMix'));
 
 // ---------- modo automático: monta tudo sozinho ----------
 async function acaoAuto(){
@@ -626,9 +727,9 @@ async function acaoAuto(){
     const r=$('resumoAuto');r.style.display='block';
     r.innerHTML='✅ <b>Propaganda pronta ('+Math.round(total)+' segundos)!</b><br>'+
       'Tema: <b>'+temaSel.nome+'</b><br>Locutor: <b>'+vozSel.nome+'</b><br>'+
-      'Trilha: <b>'+nomeSelecionado($('selTrilha'))+'</b>'+
-      ($('selVinheta').value?'<br>Vinheta: <b>'+nomeSelecionado($('selVinheta'))+'</b>':'')+
-      ($('selEfeito').value?'<br>Efeito: <b>'+nomeSelecionado($('selEfeito'))+'</b>':'')+
+      'Trilha: <b>'+trilhaSel.nome+'</b>'+
+      (vinhetaSel?'<br>Vinheta: <b>'+vinhetaSel.nome+'</b>':'')+
+      (efeitoSel?'<br>Efeito: <b>'+efeitoSel.nome+'</b>':'')+
       '<br>Não gostou de alguma parte? Aperte “Quero mudar alguma coisa” e ajuste só o que quiser — a locução já gerada continua valendo.';
     $('stAuto').className='status ok';$('stAuto').textContent='';
     p.scrollIntoView({behavior:'smooth',block:'nearest'});
