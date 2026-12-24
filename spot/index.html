@@ -397,9 +397,21 @@ function mostrarErro(el,data,status,aoTentar){
   b.onclick=aoTentar;el.appendChild(document.createElement('br'));el.appendChild(b);
 }
 const cacheGeradas=new Map();let ultimaDoCache=false;
+// cache guardado no aparelho: mesmo texto+voz+tema não gera (nem cobra) de novo, nem fechando o app
+function idbCache(modo,chave,valor){return new Promise(res=>{
+  try{const req=indexedDB.open('spot-cache',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('audios');
+    req.onerror=()=>res(null);
+    req.onsuccess=()=>{const db=req.result;const tx=db.transaction('audios',modo==='ler'?'readonly':'readwrite');
+      const st=tx.objectStore('audios');const r=modo==='ler'?st.get(chave):st.put(valor,chave);
+      r.onsuccess=()=>res(modo==='ler'?r.result:true);r.onerror=()=>res(null);};
+  }catch(e){res(null);}
+});}
 async function gerarLocucao(texto){
   const chave=texto+'|'+vozSel.id+'|'+temaSel.nome;
   if(cacheGeradas.has(chave)){ultimaDoCache=true;return cacheGeradas.get(chave);}
+  const guardado=await idbCache('ler',chave);
+  if(guardado){ultimaDoCache=true;cacheGeradas.set(chave,guardado);return guardado;}
   ultimaDoCache=false;
   const r=await fetch('https://meu-ingles-livid.vercel.app/api/gemini-tts',{method:'POST',
     headers:{'Content-Type':'application/json'},
@@ -407,7 +419,7 @@ async function gerarLocucao(texto){
       style:temaSel.estilo||'Locutor brasileiro de propaganda: potente, forte, animado, ritmo rápido e marcado, muita emoção.'})});
   const data=await r.json().catch(()=>({}));
   if(!r.ok||!data.audio){const e=new Error('gerar');e.data=data;e.status=r.status;throw e;}
-  const blob=audioDoServidor(data);cacheGeradas.set(chave,blob);return blob;
+  const blob=audioDoServidor(data);cacheGeradas.set(chave,blob);idbCache('gravar',chave,blob);return blob;
 }
 // O servidor devolve PCM cru (audio/l16): o celular não toca nem decodifica isso.
 // Aqui a gente embrulha o PCM num WAV de verdade antes de ouvir/mixar.
