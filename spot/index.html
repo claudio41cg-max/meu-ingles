@@ -159,6 +159,15 @@ body.manual section.manual-only{display:block}
 .cfgpanel{display:none;margin:0 auto 14px;max-width:860px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
 .cfgpanel.aberto{display:block}
 .cfgpanel h3{margin:0 0 6px;font-size:17px}
+.cfgpanel .packtit{margin:18px 0 6px;font-size:17px}
+.linha-mont{display:flex;align-items:center;gap:12px;background:var(--card2);border:1px solid var(--line);border-radius:15px;padding:13px 14px;margin-top:10px}
+.linha-mont .info{flex:1;min-width:0}
+.linha-mont .rot{font-weight:900;font-size:16px}
+.linha-mont .nome{color:var(--mut);font-size:13.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.linha-mont.off .info{opacity:.45}
+.switch{flex:0 0 auto;width:104px;border:2px solid var(--line);border-radius:999px;padding:12px 6px;font-family:inherit;font-weight:900;font-size:14.5px;cursor:pointer;background:transparent;color:var(--mut)}
+.switch.on{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(255,87,34,.35)}
+.packaviso{font-size:13.5px;color:var(--mut);margin-top:10px}
 @media(max-width:480px){.hero h1{font-size:28px}.modes{grid-template-columns:1fr 1fr;gap:9px}
   .mode{padding:15px 12px}.mode .t{font-size:15.5px}}
 </style>
@@ -176,8 +185,15 @@ body.manual section.manual-only{display:block}
     <div class="meter">🪙 Custo estimado<b id="mCusto">R$ 0,00</b></div>
     <div class="meter">🎧 Gerações grátis/dia<b>10</b></div>
   </div>
-  <button class="big big2" id="btnConfigPack" style="margin-top:14px">🔐 Meu Pack Rádio Pro</button>
-  <button class="big" id="btnFecharConfig" style="margin-top:10px">Fechar</button>
+  <h3 class="packtit">🔐 Meu Pack Rádio Pro</h3>
+  <p class="sub" id="packSub">As trilhas, vinhetas e efeitos do <b>teu pacote</b> estão aqui dentro, trancados com código — só quem tem o código ouve. Digita o código uma vez que o aparelho guarda e o pack aparece nas etapas de trilha, vinheta e efeito.</p>
+  <div class="packbox" id="packForm">
+    <input id="packCodigo" type="text" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters">
+    <button id="btnDesbloquear" class="big2">🔓 Desbloquear meu pack</button>
+  </div>
+  <div class="status" id="stPack"></div>
+  <button id="btnTrancar" class="big big2" style="display:none">🔒 Trancar e esquecer o código</button>
+  <button class="big" id="btnFecharConfig" style="margin-top:14px">Fechar</button>
 </div>
 <main>
   <div class="hero">
@@ -223,15 +239,24 @@ body.manual section.manual-only{display:block}
     </div>
   </section>
 
-  <section id="pack">
-    <h2><span class="num">🔐</span> Meu Pack Rádio Pro</h2>
-    <p class="sub" id="packSub">As trilhas, vinhetas e efeitos do <b>teu pacote</b> estão aqui dentro, trancados com código — só quem tem o código ouve. Digita o código uma vez que o aparelho guarda e o pack aparece nas etapas de trilha, vinheta e efeito.</p>
-    <div class="packbox" id="packForm">
-      <input id="packCodigo" type="text" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters">
-      <button id="btnDesbloquear" class="big2">🔓 Desbloquear meu pack</button>
+  <section id="montagem">
+    <h2><span class="num">🎚️</span> O que vai na propaganda</h2>
+    <p class="sub">Aqui você decide o que <b>deixar</b> e o que <b>tirar</b>. Não quer vinheta? Tira. Não quer trilha? Tira. Tirando tudo, sai <b>só a voz</b>. Vale na hora, pra ouvir e pra baixar — e é de graça.</p>
+    <div class="linha-mont" id="linhaTrilha">
+      <div class="info"><div class="rot">🎵 Trilha</div><div class="nome" id="nomeTrilha">—</div></div>
+      <button class="switch on" id="swTrilha">Deixar ✓</button>
     </div>
-    <div class="status" id="stPack"></div>
-    <button id="btnTrancar" class="big big2" style="display:none">🔒 Trancar e esquecer o código</button>
+    <div class="linha-mont" id="linhaVinheta">
+      <div class="info"><div class="rot">📣 Vinheta</div><div class="nome" id="nomeVinheta">—</div></div>
+      <button class="switch on" id="swVinheta">Deixar ✓</button>
+    </div>
+    <div class="linha-mont" id="linhaEfeito">
+      <div class="info"><div class="rot">✨ Efeito</div><div class="nome" id="nomeEfeito">—</div></div>
+      <button class="switch on" id="swEfeito">Deixar ✓</button>
+    </div>
+    <button class="big ficando" data-ficando="playerMontagem">▶ Ouvir como está ficando</button>
+    <audio id="playerMontagem" controls style="display:none"></audio>
+    <div class="status" data-stficando id="stMontagem">Gere a locução no passo 1 e depois deixe ou tire o que quiser aqui.</div>
   </section>
 
   <section id="voz" class="manual-only">
@@ -249,6 +274,7 @@ body.manual section.manual-only{display:block}
     <h2><span class="num">4</span> Trilha de fundo 🎵</h2>
     <p class="sub">Toque numa trilha pra <b>ouvir e já escolher</b> (de graça). Tocou de novo, para. As com ⭐ são as indicadas pro tema que você escolheu — mas pode usar qualquer uma.</p>
     <div class="grid2" id="trilhas"></div>
+    <p class="packaviso" id="packAviso">🔐 Quer as trilhas, vinhetas e efeitos do teu Pack Rádio Pro? Abre o botão ⚙️ lá em cima e desbloqueia com o teu código.</p>
     <button class="big ficando" data-ficando="playerFicando4">▶ Ouvir como está ficando</button>
     <audio id="playerFicando4" controls style="display:none"></audio>
     <div class="status" data-stficando></div>
@@ -406,6 +432,7 @@ const TEMAS=[
 ];
 let vozSel=VOZES[0], vozBlob=null, temaSel=TEMAS[0], modo='auto';
 let trilhaSel=TRILHAS[0], vinhetaSel=VINHETAS[0], efeitoSel=EFEITOS[0];
+let usaTrilha=true, usaVinheta=true, usaEfeito=true;
 
 // ---------- modos ----------
 function setModo(m){
@@ -584,7 +611,7 @@ async function acaoOuvirTexto(){
     $('stVoz').className='status ok';
     $('stVoz').textContent='✅ Locução já gerada no passo 1. Troque de voz e gere de novo só se quiser testar outra.';
   }catch(e){mostrarErro($('stTexto'),e.data,e.status,acaoOuvirTexto);}
-  finally{atualizarMedidores();}
+  finally{atualizarMedidores();atualizarCardMontagem();}
 }
 $('btnOuvirTexto').onclick=acaoOuvirTexto;
 
@@ -609,6 +636,7 @@ function montarGrade(idBox,itens,getSel,setSel,semNome){
       ((it.file||it.pack)?'<span class="playbtn">▶</span>':'<span class="playbtn off">—</span>');
     b.onclick=async()=>{
       setSel((it.file||it.pack)?it:null);
+      atualizarCardMontagem();agendarRemix();
       box.querySelectorAll('.card').forEach(c=>c.classList.toggle('sel',c===b));
       if(it.pack){const url=await urlDoPack(it.pack);if(url)tocarAmostra(url,'cat:'+it.pack);}
       else if(it.file)tocarAmostra(it.file,'cat:'+it.file); else pararAmostra();
@@ -616,6 +644,43 @@ function montarGrade(idBox,itens,getSel,setSel,semNome){
     box.appendChild(b);
   });
 }
+function atualizarCardMontagem(){
+  const linha=(idLinha,idNome,idSw,sel,usa,semNome)=>{
+    $(idNome).textContent=sel?sel.nome:semNome;
+    $(idLinha).classList.toggle('off',!usa||!sel);
+    const sw=$(idSw);sw.classList.toggle('on',usa);
+    sw.textContent=usa?'Deixar ✓':'Tirar ✕';
+  };
+  linha('linhaTrilha','nomeTrilha','swTrilha',trilhaSel,usaTrilha,'Nenhuma escolhida');
+  linha('linhaVinheta','nomeVinheta','swVinheta',vinhetaSel,usaVinheta,'Sem vinheta');
+  linha('linhaEfeito','nomeEfeito','swEfeito',efeitoSel,usaEfeito,'Sem efeito');
+  const av=$('packAviso');if(av)av.style.display=packAberto?'none':'block';
+}
+let remixTimer=null;
+function agendarRemix(){
+  if(!vozBlob)return;
+  clearTimeout(remixTimer);
+  remixTimer=setTimeout(async()=>{
+    try{const mix=await mixar();const url=URL.createObjectURL(mix.blob);
+      const pm=$('playerMontagem');pm.src=url;pm.style.display='block';
+      const alvo=modo==='auto'?$('playerAuto'):$('playerFinal');
+      alvo.src=url;alvo.style.display='block';
+      liberarBaixar(url);
+      const st=$('stMontagem');st.className='status ok';
+      st.textContent='✅ Pronto: '+resumoMontagem()+'. Aperte ▶ Ouvir como está ficando pra escutar, ou baixe direto.';
+    }catch(e){}
+  },350);
+}
+function resumoMontagem(){
+  const partes=[];
+  if(usaVinheta&&vinhetaSel)partes.push('vinheta '+vinhetaSel.nome);
+  partes.push('voz de '+vozSel.nome);
+  if(usaTrilha&&trilhaSel)partes.push('trilha '+trilhaSel.nome);
+  if(usaEfeito&&efeitoSel)partes.push('efeito '+efeitoSel.nome);
+  return partes.length===1?'só a voz ('+partes[0]+')':partes.join(' + ');
+}
+[['swTrilha',()=>usaTrilha=!usaTrilha],['swVinheta',()=>usaVinheta=!usaVinheta],['swEfeito',()=>usaEfeito=!usaEfeito]]
+.forEach(([id,alternar])=>{$(id).onclick=()=>{alternar();pararAmostra();atualizarCardMontagem();agendarRemix();};});
 let packAberto=false, packChave=null;
 const packUrls=new Map();
 function itensDe(cat,proprios){
@@ -656,7 +721,7 @@ function aplicarTema(t,mostrar){
   trilhaSel=doPack('trilhas')||TRILHAS.find(x=>x.nome===t.trilhas[0])||TRILHAS[0];
   vinhetaSel=doPack('vinhetas')||VINHETAS.find(x=>x.nome===t.vinhetas[0])||null;
   efeitoSel=doPack('efeitos')||EFEITOS.find(x=>x.nome===t.efeitos[0])||null;
-  montarCatalogos();
+  montarCatalogos();atualizarCardMontagem();
   if(mostrar!==false){
     const s=$('sugestao');s.style.display='block';s.className='suggest';
     s.innerHTML=`<b>Tema ${t.nome} escolhido:</b> ${t.dica}<br>`+
@@ -735,20 +800,22 @@ async function decode(ctx,src){
 async function mixar(){
   const AC=window.AudioContext||window.webkitAudioContext;const tmp=new AC();
   const voz=await decode(tmp,vozBlob);
-  const trilha=await decode(tmp,trilhaSel.pack?trilhaSel:trilhaSel.file);
-  const vin=vinhetaSel?await decode(tmp,vinhetaSel.pack?vinhetaSel:vinhetaSel.file).catch(()=>null):null;
-  const efe=efeitoSel?await decode(tmp,efeitoSel.pack?efeitoSel:efeitoSel.file).catch(()=>null):null;
-  const abertura=vin?Math.min(vin.duration,4):1.2;
-  const total=abertura+voz.duration+2.2;
+  const trilha=(usaTrilha&&trilhaSel)?await decode(tmp,trilhaSel.pack?trilhaSel:trilhaSel.file).catch(()=>null):null;
+  const vin=(usaVinheta&&vinhetaSel)?await decode(tmp,vinhetaSel.pack?vinhetaSel:vinhetaSel.file).catch(()=>null):null;
+  const efe=(usaEfeito&&efeitoSel)?await decode(tmp,efeitoSel.pack?efeitoSel:efeitoSel.file).catch(()=>null):null;
+  const abertura=vin?Math.min(vin.duration,4):(trilha?1.2:0.15);
+  const total=abertura+voz.duration+(trilha||efe?2.2:0.35);
   const off=new OfflineAudioContext(2,Math.ceil(total*44100),44100);
-  const srcT=off.createBufferSource();srcT.buffer=trilha;srcT.loop=true;
-  const gT=off.createGain();const vol=Number($('volTrilha').value)/100;
-  gT.gain.setValueAtTime(0.85,0);
-  gT.gain.linearRampToValueAtTime(vol,abertura+0.15);
-  gT.gain.setValueAtTime(vol,abertura+voz.duration);
-  gT.gain.linearRampToValueAtTime(0.85,abertura+voz.duration+0.4);
-  gT.gain.linearRampToValueAtTime(0.0001,total-0.05);
-  srcT.connect(gT).connect(off.destination);srcT.start(0);srcT.stop(total);
+  if(trilha){
+    const srcT=off.createBufferSource();srcT.buffer=trilha;srcT.loop=true;
+    const gT=off.createGain();const vol=Number($('volTrilha').value)/100;
+    gT.gain.setValueAtTime(0.85,0);
+    gT.gain.linearRampToValueAtTime(vol,abertura+0.15);
+    gT.gain.setValueAtTime(vol,abertura+voz.duration);
+    gT.gain.linearRampToValueAtTime(0.85,abertura+voz.duration+0.4);
+    gT.gain.linearRampToValueAtTime(0.0001,total-0.05);
+    srcT.connect(gT).connect(off.destination);srcT.start(0);srcT.stop(total);
+  }
   if(vin){const s=off.createBufferSource();s.buffer=vin;const g=off.createGain();g.gain.value=0.9;s.connect(g).connect(off.destination);s.start(0);}
   const srcV=off.createBufferSource();srcV.buffer=voz;const gV=off.createGain();gV.gain.value=1.0;
   srcV.connect(gV).connect(off.destination);srcV.start(abertura);
@@ -782,9 +849,8 @@ async function ouvirFicando(playerId,stEl,btn){
     const p=$(playerId);p.src=url;p.style.display='block';p.play().catch(()=>{});
     liberarBaixar(url);
     if(stEl){stEl.className='status ok';
-      stEl.textContent='✅ Assim está ficando ('+Math.round(total)+' segundos): '+
-        (vinhetaSel?'vinheta '+vinhetaSel.nome+' + ':'')+'voz de '+vozSel.nome+' + trilha '+trilhaSel.nome+
-        (efeitoSel?' + efeito '+efeitoSel.nome:'')+'. Troque o que quiser e aperte de novo — ouvir é de graça. Gostou? Baixe no passo 7.';}
+      stEl.textContent='✅ Assim está ficando ('+Math.round(total)+' segundos): '+resumoMontagem()+
+        '. Deixe ou tire trilha, vinheta e efeito no card 🎚️ e aperte de novo — ouvir é de graça. Gostou? É só baixar.';}
   }catch(e){if(stEl){stEl.className='status err';stEl.textContent='Erro na mixagem: '+e.message;}}
   finally{if(btn)btn.disabled=false;}
 }
@@ -819,9 +885,9 @@ async function acaoAuto(){
     const r=$('resumoAuto');r.style.display='block';
     r.innerHTML='✅ <b>Propaganda pronta ('+Math.round(total)+' segundos)!</b><br>'+
       'Tema: <b>'+temaSel.nome+'</b><br>Locutor: <b>'+vozSel.nome+'</b><br>'+
-      'Trilha: <b>'+trilhaSel.nome+'</b>'+
-      (vinhetaSel?'<br>Vinheta: <b>'+vinhetaSel.nome+'</b>':'')+
-      (efeitoSel?'<br>Efeito: <b>'+efeitoSel.nome+'</b>':'')+
+      (usaTrilha?'Trilha: <b>'+trilhaSel.nome+'</b>':'Sem trilha')+
+      (usaVinheta&&vinhetaSel?'<br>Vinheta: <b>'+vinhetaSel.nome+'</b>':'')+
+      (usaEfeito&&efeitoSel?'<br>Efeito: <b>'+efeitoSel.nome+'</b>':'')+
       '<br>Não gostou de alguma parte? Aperte “Quero mudar alguma coisa” e ajuste só o que quiser — a locução já gerada continua valendo.';
     $('stAuto').className='status ok';$('stAuto').textContent='';
     p.scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -883,7 +949,7 @@ async function desbloquearPack(codigo,silencioso){
     st.className='status ok';
     st.textContent='✅ Pack aberto! '+q('trilhas')+' trilhas, '+q('vinhetas')+' vinhetas e '+q('efeitos')+
       ' efeitos do teu Pack Rádio Pro já estão nas etapas 4, 5 e 6, marcados com 📦. O código ficou guardado neste aparelho.';
-    aplicarTema(temaSel,false);montarCatalogos();
+    aplicarTema(temaSel,false);montarCatalogos();atualizarCardMontagem();
     return true;
   }catch(e){
     if(!silencioso){st.className='status err';
@@ -904,7 +970,7 @@ $('btnTrancar').onclick=()=>{
   try{localStorage.removeItem('spot-pack-codigo');}catch(e){}
   $('packForm').style.display='flex';$('btnTrancar').style.display='none';$('packCodigo').value='';
   $('stPack').className='status';$('stPack').textContent='🔒 Pack trancado e código esquecido neste aparelho. O aplicativo continua com as trilhas próprias.';
-  aplicarTema(temaSel,false);montarCatalogos();
+  aplicarTema(temaSel,false);montarCatalogos();atualizarCardMontagem();
 };
 try{const salvo=localStorage.getItem('spot-pack-codigo');
   if(salvo)desbloquearPack(salvo,true);}catch(e){}
@@ -912,8 +978,6 @@ try{const salvo=localStorage.getItem('spot-pack-codigo');
 $('btnConfig').onclick=()=>{const p=$('painelConfig');p.classList.toggle('aberto');
   if(p.classList.contains('aberto'))p.scrollIntoView({behavior:'smooth',block:'nearest'});};
 $('btnFecharConfig').onclick=()=>$('painelConfig').classList.remove('aberto');
-$('btnConfigPack').onclick=()=>{$('painelConfig').classList.remove('aberto');
-  $('pack').scrollIntoView({behavior:'smooth'});};
 atualizarMedidores();
 setModo('auto');
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
