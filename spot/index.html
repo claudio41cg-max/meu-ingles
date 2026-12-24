@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0f1e">
-<title>Spot do Claudio</title>
+<title>Spot Claudio</title>
 <link rel="manifest" href="manifest.json">
 <style>
 :root{
@@ -23,16 +23,13 @@ body{background:
   color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   padding-bottom:60px;min-height:100vh}
 header{position:sticky;top:0;z-index:20;background:rgba(10,15,30,.88);backdrop-filter:blur(12px);
-  border-bottom:1px solid rgba(255,255,255,.08);padding:10px 14px;display:flex;align-items:center;gap:10px}
-.logo{font-size:20px;font-weight:900;letter-spacing:.2px;white-space:nowrap}
-.logo .mark{display:inline-flex;width:34px;height:34px;border-radius:10px;background:var(--grad);
-  align-items:center;justify-content:center;font-size:18px;margin-right:8px;vertical-align:-9px;
+  border-bottom:1px solid rgba(255,255,255,.08);padding:10px 14px;display:flex;align-items:center;
+  justify-content:space-between;gap:10px}
+.logo{font-size:25px;font-weight:900;letter-spacing:.2px;white-space:nowrap}
+.logo .mark{display:inline-flex;width:40px;height:40px;border-radius:12px;background:var(--grad);
+  align-items:center;justify-content:center;font-size:21px;margin-right:9px;vertical-align:-11px;
   box-shadow:0 6px 18px rgba(255,87,34,.45)}
 .logo span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-nav a{color:var(--mut);text-decoration:none;font-size:12.5px;font-weight:700;padding:7px 11px;
-  border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.03)}
-nav a:active{background:var(--card2);color:var(--txt)}
 main{max-width:780px;margin:0 auto;padding:14px}
 .hero{text-align:center;padding:26px 8px 8px}
 .hero .badge{display:inline-block;font-size:12px;font-weight:900;letter-spacing:1.2px;
@@ -163,15 +160,12 @@ body.manual section.manual-only{display:block}
 .cfgpanel.aberto{display:block}
 .cfgpanel h3{margin:0 0 6px;font-size:17px}
 @media(max-width:480px){.hero h1{font-size:28px}.modes{grid-template-columns:1fr 1fr;gap:9px}
-  .mode{padding:15px 12px}.mode .t{font-size:15.5px}nav a{padding:6px 9px;font-size:12px}}
+  .mode{padding:15px 12px}.mode .t{font-size:15.5px}}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo"><span class="mark">🎙️</span>Spot <span>do Claudio</span></div>
-  <nav>
-    <a href="#texto">Texto</a><a href="#tema">Tema</a><a href="#voz">Voz</a><a href="#trilha">Trilha</a><a href="#vinheta">Vinheta</a><a href="#efeito">Efeito</a><a href="#final">Baixar</a>
-  </nav>
+  <div class="logo"><span class="mark">🎙️</span>Spot <span>Claudio</span></div>
   <button class="cfgbtn" id="btnConfig" title="Configurações" aria-label="Configurações">⚙️</button>
 </header>
 <div class="cfgpanel" id="painelConfig">
@@ -216,7 +210,7 @@ body.manual section.manual-only{display:block}
 
   <section id="tema">
     <h2><span class="num">2</span> Escolha o tema</h2>
-    <p class="sub" id="temaSub">Toque num tema pra <b>ouvir a amostra dele de graça</b> antes de decidir. Ouvir amostra, trocar tema, voz, trilha e vinheta <b>não gasta</b> geração. Só gasta 1 das 10 do dia quando você manda gerar a locução com o seu texto.</p>
+    <p class="sub" id="temaSub">Toque num tema e a <b>sua propaganda vira aquele tema</b>: o mesmo texto, falado na voz e no estilo dele. Se essa versão já foi gerada antes, toca do guardado <b>de graça</b>; versão nova gasta 1 das 10 gerações do dia.</p>
     <div class="chips" id="temas"></div>
     <div class="suggest" id="sugestao"></div>
     <div id="autoBox">
@@ -567,7 +561,7 @@ async function acaoGerarManual(){
     vozBlob=await gerarLocucao(texto);
     const p=$('playerVoz');p.src=URL.createObjectURL(vozBlob);p.style.display='block';p.play().catch(()=>{});
     $('stVoz').className='status ok';
-    $('stVoz').textContent=(ultimaDoCache?'✅ Essa você já tinha gerado: ouviu de novo de graça, sem gastar geração. ':'✅ Locução pronta! Essa gastou 1 das 10 gerações de hoje. ')+'Ouça quantas vezes quiser, troque de tema ou voz pra ouvir a amostra de graça, e só gere de novo se quiser outra versão. Depois desça pra trilha e mixagem.';
+    $('stVoz').textContent=(ultimaDoCache?'✅ Essa você já tinha gerado: ouviu de novo de graça, sem gastar geração. ':'✅ Locução pronta! Essa gastou 1 das 10 gerações de hoje. ')+'Ouça quantas vezes quiser. Se tocar em outro tema, a sua propaganda vira aquele tema na hora. Depois desça pra trilha e mixagem.';
   }catch(e){mostrarErro($('stVoz'),e.data,e.status,acaoGerarManual);}
   finally{$('btnGerar').disabled=false;}
 }
@@ -586,7 +580,7 @@ async function acaoOuvirTexto(){
     const p=$('playerTexto');p.src=url;p.style.display='block';p.play().catch(()=>{});
     const pv=$('playerVoz');pv.src=url;pv.style.display='block';
     $('stTexto').className='status ok';
-    $('stTexto').textContent=(ultimaDoCache?'✅ Essa você já tinha gerado: ouviu de novo de graça. ':'✅ Locução pronta! Essa gastou 1 das 10 gerações de hoje. ')+'Ouça aí em cima quantas vezes quiser. Trocar tema, voz, trilha e vinheta e ouvir as amostras é de graça; só gerar outra versão gasta outra geração.';
+    $('stTexto').textContent=(ultimaDoCache?'✅ Essa você já tinha gerado: ouviu de novo de graça. ':'✅ Locução pronta! Essa gastou 1 das 10 gerações de hoje. ')+'Ouça aí em cima quantas vezes quiser. Quer outro estilo? Toque em outro tema aqui embaixo que a sua propaganda vira aquele tema.';
     $('stVoz').className='status ok';
     $('stVoz').textContent='✅ Locução já gerada no passo 1. Troque de voz e gere de novo só se quiser testar outra.';
   }catch(e){mostrarErro($('stTexto'),e.data,e.status,acaoOuvirTexto);}
@@ -664,20 +658,68 @@ function aplicarTema(t,mostrar){
   efeitoSel=doPack('efeitos')||EFEITOS.find(x=>x.nome===t.efeitos[0])||null;
   montarCatalogos();
   if(mostrar!==false){
-    const s=$('sugestao');s.style.display='block';
-    s.innerHTML=`<b>Tema ${t.nome}:</b> ${t.dica}<br>`+
+    const s=$('sugestao');s.style.display='block';s.className='suggest';
+    s.innerHTML=`<b>Tema ${t.nome} escolhido:</b> ${t.dica}<br>`+
       `Locutor <b>${vozSel.nome}</b> · Trilha <b>${trilhaSel.nome}</b>`+
       (vinhetaSel?` · Vinheta <b>${vinhetaSel.nome}</b>`:'')+
       (efeitoSel?` · Efeito <b>${efeitoSel.nome}</b>`:'')+
-      `.<br><b>▶ Amostra grátis tocando.</b> No modo “Eu monto” você troca trilha, vinheta e efeito ouvindo um por um, sem gastar nada. Só gerar a locução com o seu texto gasta 1 das 10 de hoje.`;
+      `.<br>Escreva o texto no passo 1 e aperte <b>▶️ Ouvir a locução</b> (ou ✨ Montar minha propaganda) que ela já sai nesse tema.`;
     s.scrollIntoView({behavior:'smooth',block:'nearest'});
-    if(vozSel.amostra)tocarAmostra(vozSel.amostra,'tema:'+t.nome);
+  }
+}
+// Tocou num tema já tendo propaganda gerada: ela vira aquele tema na hora,
+// com o texto dele, na voz e no estilo do tema. Nada de amostra pronta.
+let gerandoTema=false;
+async function tocarTema(t){
+  if(gerandoTema)return;
+  aplicarTema(t,false);
+  const texto=$('txt').value.trim();
+  if(!vozBlob||!texto){aplicarTema(t);return;}
+  gerandoTema=true;pararAmostra();
+  document.querySelectorAll('#temas .chip').forEach(c=>c.disabled=true);
+  const s=$('sugestao');s.style.display='block';s.className='suggest';
+  s.innerHTML=`🎙️ <b>Virando a sua propaganda pro tema ${t.nome}...</b><br>`+
+    `Mesmo texto, agora com <b>${vozSel.nome}</b>. Se essa versão já foi gerada antes, é de graça; se for nova, gasta 1 das 10 gerações de hoje.`;
+  s.scrollIntoView({behavior:'smooth',block:'nearest'});
+  const anterior=vozBlob;
+  try{
+    const novo=await gerarLocucao(texto);
+    vozBlob=novo;
+    const url=URL.createObjectURL(novo);
+    for(const id of ['playerTexto','playerVoz']){
+      const p=$(id);p.src=url;p.style.display='block';
+    }
+    document.querySelectorAll('audio').forEach(a=>a.pause());
+    $('playerTexto').play().catch(()=>{});
+    s.innerHTML=`✅ <b>Pronto! A sua propaganda virou ${t.nome}.</b> `+
+      (ultimaDoCache?'Essa versão já estava guardada, então foi <b>de graça</b>.':'Essa versão nova gastou <b>1 das 10 gerações</b> de hoje.')+
+      `<br>Locutor <b>${vozSel.nome}</b> · Trilha <b>${trilhaSel.nome}</b>`+
+      (vinhetaSel?` · Vinheta <b>${vinhetaSel.nome}</b>`:'')+
+      (efeitoSel?` · Efeito <b>${efeitoSel.nome}</b>`:'')+
+      `.<br>Não gostou? Toque em outro tema que ela vira de novo.`;
+    // atualiza o conjunto montado e o botão de baixar, sem gastar geração
+    try{
+      const mix=await mixar();
+      const urlMix=URL.createObjectURL(mix.blob);
+      const alvo=modo==='auto'?$('playerAuto'):$('playerFinal');
+      alvo.src=urlMix;alvo.style.display='block';
+      liberarBaixar(urlMix);
+    }catch(e){/* locução já tocou; conjunto ele ouve no botão de sempre */}
+  }catch(e){
+    vozBlob=anterior;
+    mostrarErro(s,e.data,e.status,()=>tocarTema(t));
+    const nota=document.createElement('div');
+    nota.textContent='A propaganda anterior continua aí, tocável do mesmo jeito.';
+    s.appendChild(nota);
+  }finally{
+    gerandoTema=false;
+    document.querySelectorAll('#temas .chip').forEach(c=>c.disabled=false);
   }
 }
 const boxT=$('temas');
 TEMAS.forEach(t=>{
   const b=document.createElement('button');b.className='chip';b.textContent=t.nome;
-  b.onclick=()=>aplicarTema(t);
+  b.onclick=()=>tocarTema(t);
   boxT.appendChild(b);
 });
 aplicarTema(TEMAS[0],false);
@@ -762,7 +804,7 @@ async function acaoAuto(){
     $('stAuto').textContent='Escreva o comercial no passo 1 primeiro. Depois é só apertar aqui que eu monto tudo.';
     $('texto').scrollIntoView({behavior:'smooth'});return;
   }
-  aplicarTema(temaSel);
+  aplicarTema(temaSel,false);
   $('btnAuto').disabled=true;
   $('stAuto').className='status';
   $('stAuto').textContent='✨ Montando pra você...\n1/3 Escolhi locutor, trilha e efeitos do tema '+temaSel.nome+'\n2/3 Gerando a locução com '+vozSel.nome+'...';
