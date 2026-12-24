@@ -351,7 +351,8 @@ function montarVozes(){
 const catBar=$('catVozes');
 CATS.forEach(([id,nome])=>{
   const b=document.createElement('button');b.className='chip'+(id===catSel?' sel':'');b.textContent=nome;
-  b.onclick=()=>{catSel=id;document.querySelectorAll('#catVozes .chip').forEach((c,i)=>c.classList.toggle('sel',CATS[i][0]===id));montarVozes();};
+  b.onclick=()=>{catSel=id;document.querySelectorAll('#catVozes .chip').forEach((c,i)=>c.classList.toggle('sel',CATS[i][0]===id));montarVozes();
+document.querySelectorAll('audio').forEach(a=>a.addEventListener('play',()=>pararAmostra()));};
   catBar.appendChild(b);
 });
 montarVozes();
@@ -365,10 +366,21 @@ function selecionarVoz(v){
   document.querySelectorAll('#vozes .card').forEach(c=>c.classList.toggle('sel',c.dataset.vid===v.id));
 }
 function resolverAudio(src){return (window.AUDIOS&&window.AUDIOS[src])||encodeURI(src);}
+let amostraAudio=null,amostraChave='';
+function pararAmostra(){if(amostraAudio){amostraAudio.pause();amostraAudio.currentTime=0;}amostraChave='';}
+function tocarAmostra(src,chave){
+  if(!src)return;
+  // tocar de novo no mesmo: para. tocar em outro: para o anterior e toca o novo.
+  if(amostraChave===chave&&amostraAudio&&!amostraAudio.paused){pararAmostra();return;}
+  pararAmostra();
+  document.querySelectorAll('audio').forEach(a=>a.pause());
+  amostraAudio=new Audio(resolverAudio(src));amostraChave=chave;
+  amostraAudio.onended=()=>{amostraChave='';};
+  amostraAudio.play().catch(()=>{});
+}
 function preview(src){
   if(!src)return;
-  const p=$('playerPreview');p.src=resolverAudio(src);p.style.display='block';p.play().catch(()=>{});
-  p.scrollIntoView({behavior:'smooth',block:'nearest'});
+  tocarAmostra(src,'preview:'+src);
 }
 
 // ---------- gerar locução (chave fica no servidor; nenhum segredo aqui) ----------
@@ -524,7 +536,7 @@ function aplicarTema(t,mostrar){
       ($('selEfeito').value?`, efeito <b>${nomeSelecionado($('selEfeito'))}</b>`:'')+
       `.<br><b>▶ Amostra grátis tocando:</b> é assim que esse tema soa. Gostou? Aperte “Ouvir a locução” ou “Montar minha propaganda” pra gerar com o seu texto (gasta 1 das 10 de hoje). Não gostou? Toque em outro tema e ouça, sem gastar nada.`;
     s.scrollIntoView({behavior:'smooth',block:'nearest'});
-    if(vozSel.amostra){const a=new Audio(resolverAudio(vozSel.amostra));a.play().catch(()=>{});}
+    if(vozSel.amostra)tocarAmostra(vozSel.amostra,'tema:'+t.nome);
   }
 }
 const boxT=$('temas');
