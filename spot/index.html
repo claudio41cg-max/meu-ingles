@@ -154,6 +154,10 @@ body.manual section.manual-only{display:block}
 .step-dots{display:flex;justify-content:center;gap:7px;margin:14px 0 2px}
 .step-dots i{width:9px;height:9px;border-radius:50%;background:var(--line);display:block}
 .step-dots i.on{background:var(--acc)}
+.packbox{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+.packbox input{flex:1;min-width:180px;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--bg,#111);color:inherit;font-size:17px;letter-spacing:1px;text-transform:uppercase}
+.packbox button{padding:14px 18px;border-radius:12px;border:0;font-weight:700;font-size:16px;cursor:pointer}
+.card .packtag{font-size:11px;opacity:.85}
 @media(max-width:480px){.hero h1{font-size:28px}.modes{grid-template-columns:1fr 1fr;gap:9px}
   .mode{padding:15px 12px}.mode .t{font-size:15.5px}nav a{padding:6px 9px;font-size:12px}}
 </style>
@@ -212,6 +216,17 @@ body.manual section.manual-only{display:block}
       <a id="btnBaixarAuto" class="big big2" style="display:none;text-align:center;text-decoration:none" download="propaganda.wav">⬇️ Baixar a propaganda</a>
       <button class="big big2" id="btnQueroMudar" style="display:none">🎚️ Quero mudar alguma coisa</button>
     </div>
+  </section>
+
+  <section id="pack">
+    <h2><span class="num">🔐</span> Meu Pack Rádio Pro</h2>
+    <p class="sub" id="packSub">As trilhas, vinhetas e efeitos do <b>teu pacote</b> estão aqui dentro, trancados com código — só quem tem o código ouve. Digita o código uma vez que o aparelho guarda e o pack aparece nas etapas de trilha, vinheta e efeito.</p>
+    <div class="packbox" id="packForm">
+      <input id="packCodigo" type="text" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters">
+      <button id="btnDesbloquear" class="big2">🔓 Desbloquear meu pack</button>
+    </div>
+    <div class="status" id="stPack"></div>
+    <button id="btnTrancar" class="big big2" style="display:none">🔒 Trancar e esquecer o código</button>
   </section>
 
   <section id="voz" class="manual-only">
@@ -351,6 +366,10 @@ const EFEITOS=[
  {nome:'Sinos',desc:'Sinos suaves',file:'efeitos/efeito-sinos.mp3'},
  {nome:'Guizo Pet',desc:'Guizinho de bichinho',file:'efeitos/efeito-guizo-pet.mp3'},
 ];
+const PACK_SALT="sQWdwnJdyX3udCKnOpIEHg==";
+const PACK_VERIFY="GoBc41A9/DrtvWQ41szHhu0IWEuG1akGH+yelFGPMF+2siSHtLhiGw==";
+const PACK_CHUNKS=7;
+const PACK_ITENS=[{"id": "pack/efeitos-00", "nome": "Efeito U T I", "cat": "efeitos", "temas": []}, {"id": "pack/efeitos-01", "nome": "Efeito Uau", "cat": "efeitos", "temas": ["promocao", "loja", "festa"]}, {"id": "pack/efeitos-02", "nome": "Efeito Uepa", "cat": "efeitos", "temas": ["promocao", "festa"]}, {"id": "pack/efeitos-03", "nome": "Efeito Uf 1", "cat": "efeitos", "temas": ["festa"]}, {"id": "pack/efeitos-04", "nome": "Efeito Uf 2", "cat": "efeitos", "temas": ["festa"]}, {"id": "pack/efeitos-05", "nome": "Efeito Urna", "cat": "efeitos", "temas": []}, {"id": "pack/efeitos-06", "nome": "Efeito Urro 1", "cat": "efeitos", "temas": ["vet"]}, {"id": "pack/efeitos-07", "nome": "Efeito Urro 2", "cat": "efeitos", "temas": ["vet"]}, {"id": "pack/efeitos-08", "nome": "Efeito Urro 3", "cat": "efeitos", "temas": ["vet"]}, {"id": "pack/efeitos-09", "nome": "Efeito Urro 4", "cat": "efeitos", "temas": ["vet"]}, {"id": "pack/efeitos-10", "nome": "Efeito Urro 5", "cat": "efeitos", "temas": ["vet"]}, {"id": "pack/efeitos-11", "nome": "Efeito Urro 6", "cat": "efeitos", "temas": ["vet"]}, {"id": "pack/efeitos-12", "nome": "Efeito Vaca 1", "cat": "efeitos", "temas": ["vet"]}, {"id": "pack/efeitos-13", "nome": "Efeito Vaca 2", "cat": "efeitos", "temas": ["vet"]}, {"id": "pack/efeitos-14", "nome": "Efeito Vaca 3", "cat": "efeitos", "temas": ["vet"]}, {"id": "pack/efeitos-15", "nome": "Efeito Vaias 1", "cat": "efeitos", "temas": []}, {"id": "pack/efeitos-16", "nome": "Efeito Vaias 2", "cat": "efeitos", "temas": []}, {"id": "pack/efeitos-17", "nome": "Efeito Vaias 3", "cat": "efeitos", "temas": []}, {"id": "pack/efeitos-18", "nome": "Efeito Vasco", "cat": "efeitos", "temas": []}, {"id": "pack/efeitos-19", "nome": "Apito do Pack", "cat": "efeitos", "temas": ["carro", "festa"]}, {"id": "pack/trilhas-20", "nome": "Trilha de Natal 1", "cat": "trilhas", "temas": ["natal"]}, {"id": "pack/trilhas-21", "nome": "Trilha de Natal 2", "cat": "trilhas", "temas": ["natal"]}, {"id": "pack/trilhas-22", "nome": "Trilha de Natal 3", "cat": "trilhas", "temas": ["natal"]}, {"id": "pack/trilhas-23", "nome": "Trilha de Natal 4", "cat": "trilhas", "temas": ["natal"]}, {"id": "pack/trilhas-24", "nome": "Trilha de Natal 5", "cat": "trilhas", "temas": ["natal"]}, {"id": "pack/trilhas-25", "nome": "Trilha Natal Profissional", "cat": "trilhas", "temas": ["natal"]}, {"id": "pack/trilhas-26", "nome": "Trilha de Fundo 1", "cat": "trilhas", "temas": ["loja", "promocao"]}, {"id": "pack/trilhas-27", "nome": "Trilha de Fundo 2", "cat": "trilhas", "temas": ["supermercado", "loja"]}, {"id": "pack/trilhas-28", "nome": "Trilha de Fundo 3", "cat": "trilhas", "temas": ["promocao", "festa"]}, {"id": "pack/trilhas-29", "nome": "Trilha de Fundo 4", "cat": "trilhas", "temas": ["farmacia", "vet"]}, {"id": "pack/trilhas-30", "nome": "Trilha de Fundo 5", "cat": "trilhas", "temas": ["institucional", "farmacia"]}, {"id": "pack/trilhas-31", "nome": "Trilha de Abertura 1", "cat": "trilhas", "temas": ["carro", "promocao"]}, {"id": "pack/trilhas-32", "nome": "Trilha de Abertura 2", "cat": "trilhas", "temas": ["carro", "supermercado"]}, {"id": "pack/trilhas-33", "nome": "Trilha de Notícia", "cat": "trilhas", "temas": ["institucional"]}, {"id": "pack/trilhas-34", "nome": "Trilha Premium Trânsito 1", "cat": "trilhas", "temas": ["carro", "supermercado"]}, {"id": "pack/trilhas-35", "nome": "Trilha Premium Trânsito 2", "cat": "trilhas", "temas": ["carro", "loja"]}, {"id": "pack/trilhas-36", "nome": "Trilha Premium Trânsito 3", "cat": "trilhas", "temas": ["supermercado", "promocao"]}, {"id": "pack/trilhas-37", "nome": "Trilha Premium Trânsito 4", "cat": "trilhas", "temas": ["loja", "promocao"]}, {"id": "pack/trilhas-38", "nome": "Trilha Premium Trânsito 5", "cat": "trilhas", "temas": ["carro", "promocao"]}, {"id": "pack/trilhas-39", "nome": "Trilha Premium Trânsito 6", "cat": "trilhas", "temas": ["supermercado", "loja"]}, {"id": "pack/trilhas-40", "nome": "Trilha Premium Trânsito 7", "cat": "trilhas", "temas": ["promocao", "festa"]}, {"id": "pack/vinhetas-41", "nome": "Vinheta A Festa É Sua", "cat": "vinhetas", "temas": ["promocao", "festa"]}, {"id": "pack/vinhetas-42", "nome": "Vinheta A Gente Toca", "cat": "vinhetas", "temas": ["carro", "loja"]}, {"id": "pack/vinhetas-43", "nome": "Vinheta A Música de Hoje", "cat": "vinhetas", "temas": ["loja", "promocao"]}, {"id": "pack/vinhetas-44", "nome": "Vinheta A Música Não Para", "cat": "vinhetas", "temas": ["promocao", "festa"]}, {"id": "pack/vinhetas-45", "nome": "Vinheta A Paixão", "cat": "vinhetas", "temas": ["farmacia", "vet"]}, {"id": "pack/vinhetas-46", "nome": "Vinheta É Pra Valer", "cat": "vinhetas", "temas": ["supermercado", "promocao"]}, {"id": "pack/vinhetas-47", "nome": "Vinheta A Rádio do Ano", "cat": "vinhetas", "temas": ["carro"]}, {"id": "pack/vinhetas-48", "nome": "Vinheta Alto Astral", "cat": "vinhetas", "temas": ["promocao", "festa"]}, {"id": "pack/vinhetas-49", "nome": "Vinheta Aumente o Volume", "cat": "vinhetas", "temas": ["carro"]}, {"id": "pack/vinhetas-50", "nome": "Vinheta Exclusiva", "cat": "vinhetas", "temas": ["loja"]}, {"id": "pack/vinhetas-51", "nome": "Vinheta Lançamento", "cat": "vinhetas", "temas": ["loja", "promocao"]}, {"id": "pack/vinhetas-52", "nome": "Vinheta Ligado em Você", "cat": "vinhetas", "temas": ["farmacia", "vet", "institucional"]}, {"id": "pack/vinhetas-53", "nome": "Vinheta Ligou, Gostou", "cat": "vinhetas", "temas": ["loja", "promocao"]}, {"id": "pack/vinhetas-54", "nome": "Vinheta Ligou, Tocou", "cat": "vinhetas", "temas": ["carro", "loja"]}, {"id": "pack/vinhetas-55", "nome": "Vinheta Mais Música", "cat": "vinhetas", "temas": ["promocao", "festa"]}, {"id": "pack/vinhetas-56", "nome": "Vinheta Muito Mais Voce", "cat": "vinhetas", "temas": ["loja", "promocao"]}, {"id": "pack/vinhetas-57", "nome": "Vinheta Muito Mais Você", "cat": "vinhetas", "temas": ["loja", "supermercado"]}, {"id": "pack/vinhetas-58", "nome": "Vinheta Música E Aqui", "cat": "vinhetas", "temas": ["loja", "promocao"]}, {"id": "pack/vinhetas-59", "nome": "Vinheta Música É Aqui", "cat": "vinhetas", "temas": ["loja"]}, {"id": "pack/vinhetas-60", "nome": "Vinheta Número Um", "cat": "vinhetas", "temas": ["supermercado", "loja"]}, {"id": "pack/vinhetas-61", "nome": "Vinheta O Som da Cidade", "cat": "vinhetas", "temas": ["carro", "institucional"]}, {"id": "pack/vinhetas-62", "nome": "Vinheta O Sucesso É Você", "cat": "vinhetas", "temas": ["loja", "institucional"]}, {"id": "pack/vinhetas-63", "nome": "Vinheta Rádio 10", "cat": "vinhetas", "temas": ["carro"]}, {"id": "pack/vinhetas-64", "nome": "Vinheta Rádio de Verdade", "cat": "vinhetas", "temas": ["carro"]}, {"id": "pack/vinhetas-65", "nome": "Vinheta Rádio Que Agita", "cat": "vinhetas", "temas": ["promocao", "festa"]}, {"id": "pack/vinhetas-66", "nome": "Vinheta Se É Sucesso", "cat": "vinhetas", "temas": ["loja", "promocao"]}, {"id": "pack/vinhetas-67", "nome": "Vinheta Toca e Você Ouve", "cat": "vinhetas", "temas": ["carro"]}, {"id": "pack/vinhetas-68", "nome": "Vinheta Toca Primeiro", "cat": "vinhetas", "temas": ["carro", "supermercado"]}, {"id": "pack/vinhetas-69", "nome": "Vinheta Toca Sucessos", "cat": "vinhetas", "temas": ["promocao", "loja"]}, {"id": "pack/vinhetas-70", "nome": "Vinheta Todo Mundo Ouve", "cat": "vinhetas", "temas": ["carro", "supermercado"]}];
 const TEMAS=[
  {nome:'🚗 Carro de som',estilo:'Locutor brasileiro de carro de som: potente, forte, animado, ritmo rápido e marcado, muita emoção, chamando o bairro. Nunca calmo, lento ou macio.',voz:'voice_r5fer4fx0i10',
   trilhas:['Chamada Carro de Som','Rua Animada','Comercial Animada Varejo'],vinhetas:['Fanfarra de Abertura','Chamada de Rua','Impacto'],efeitos:['Apito','Buzina de Carro','Fanfarra Curta'],
@@ -582,27 +601,43 @@ function montarGrade(idBox,itens,getSel,setSel,semNome){
     b.className='card'+(getSel()===it||(!getSel()&&!it.file)?' sel':'');
     b.dataset.nome=it.nome;
     b.innerHTML='<span class="ind">⭐</span><div class="t">'+it.nome+'</div><div class="d">'+it.desc+'</div>'+
-      (it.file?'<span class="playbtn">▶</span>':'<span class="playbtn off">—</span>');
-    b.onclick=()=>{
-      setSel(it.file?it:null);
+      ((it.file||it.pack)?'<span class="playbtn">▶</span>':'<span class="playbtn off">—</span>');
+    b.onclick=async()=>{
+      setSel((it.file||it.pack)?it:null);
       box.querySelectorAll('.card').forEach(c=>c.classList.toggle('sel',c===b));
-      if(it.file)tocarAmostra(it.file,'cat:'+it.file); else pararAmostra();
+      if(it.pack){const url=await urlDoPack(it.pack);if(url)tocarAmostra(url,'cat:'+it.pack);}
+      else if(it.file)tocarAmostra(it.file,'cat:'+it.file); else pararAmostra();
     };
     box.appendChild(b);
   });
 }
+let packAberto=false, packChave=null;
+const packUrls=new Map();
+function itensDe(cat,proprios){
+  if(!packAberto)return proprios;
+  const doPack=PACK_ITENS.filter(i=>i.cat===cat).map(i=>({nome:i.nome,desc:'📦 Pack Rádio Pro',pack:i.id,temas:i.temas}));
+  return [...doPack,...proprios];
+}
 function montarCatalogos(){
-  montarGrade('trilhas',TRILHAS,()=>trilhaSel,v=>trilhaSel=v);
-  montarGrade('vinhetas',VINHETAS,()=>vinhetaSel,v=>vinhetaSel=v,'Sem vinheta');
-  montarGrade('efeitos',EFEITOS,()=>efeitoSel,v=>efeitoSel=v,'Sem efeito');
+  montarGrade('trilhas',itensDe('trilhas',TRILHAS),()=>trilhaSel,v=>trilhaSel=v);
+  montarGrade('vinhetas',itensDe('vinhetas',VINHETAS),()=>vinhetaSel,v=>vinhetaSel=v,'Sem vinheta');
+  montarGrade('efeitos',itensDe('efeitos',EFEITOS),()=>efeitoSel,v=>efeitoSel=v,'Sem efeito');
   marcarIndicadas();
+}
+const TEMA_ID={'🚗 Carro de som':'carro','🛒 Supermercado':'supermercado','👕 Loja / Varejo':'loja','🎉 Promoção':'promocao','🎄 Natal':'natal','💊 Farmácia / Suave':'farmacia','🎂 Festa de Criança':'festa','🐶 Veterinária / Pet':'vet','🏛️ Institucional':'institucional'};
+function nomesPackDoTema(cat){
+  if(!packAberto)return [];
+  const tid=TEMA_ID[temaSel.nome];
+  return PACK_ITENS.filter(i=>i.cat===cat&&(i.temas||[]).includes(tid)).map(i=>i.nome);
 }
 function marcarIndicadas(){
   const marca=(idBox,lista)=>{
     document.querySelectorAll('#'+idBox+' .card').forEach(c=>
       c.classList.toggle('indicado',(lista||[]).includes(c.dataset.nome)));
   };
-  marca('trilhas',temaSel.trilhas);marca('vinhetas',temaSel.vinhetas);marca('efeitos',temaSel.efeitos);
+  marca('trilhas',[...nomesPackDoTema('trilhas'),...temaSel.trilhas]);
+  marca('vinhetas',[...nomesPackDoTema('vinhetas'),...temaSel.vinhetas]);
+  marca('efeitos',[...nomesPackDoTema('efeitos'),...temaSel.efeitos]);
 }
 montarCatalogos();
 
@@ -611,9 +646,11 @@ function aplicarTema(t,mostrar){
   temaSel=t;
   document.querySelectorAll('#temas .chip').forEach((c,i)=>c.classList.toggle('sel',TEMAS[i]===t));
   const v=VOZES.find(x=>x.id===t.voz);if(v)selecionarVoz(v);
-  trilhaSel=TRILHAS.find(x=>x.nome===t.trilhas[0])||TRILHAS[0];
-  vinhetaSel=VINHETAS.find(x=>x.nome===t.vinhetas[0])||null;
-  efeitoSel=EFEITOS.find(x=>x.nome===t.efeitos[0])||null;
+  const doPack=(cat)=>{const n=nomesPackDoTema(cat)[0];
+    return n?itensDe(cat,[]).find(x=>x.nome===n):null;};
+  trilhaSel=doPack('trilhas')||TRILHAS.find(x=>x.nome===t.trilhas[0])||TRILHAS[0];
+  vinhetaSel=doPack('vinhetas')||VINHETAS.find(x=>x.nome===t.vinhetas[0])||null;
+  efeitoSel=doPack('efeitos')||EFEITOS.find(x=>x.nome===t.efeitos[0])||null;
   montarCatalogos();
   if(mostrar!==false){
     const s=$('sugestao');s.style.display='block';
@@ -637,15 +674,17 @@ aplicarTema(TEMAS[0],false);
 // ---------- mixagem no navegador ----------
 $('volTrilha').oninput=e=>$('volLbl').textContent=e.target.value+'%';
 async function decode(ctx,src){
+  if(src&&src.pack){const url=await urlDoPack(src.pack);
+    return ctx.decodeAudioData(await (await fetch(url)).arrayBuffer());}
   const buf=src instanceof Blob?await src.arrayBuffer():await (await fetch(resolverAudio(src))).arrayBuffer();
   return ctx.decodeAudioData(buf);
 }
 async function mixar(){
   const AC=window.AudioContext||window.webkitAudioContext;const tmp=new AC();
   const voz=await decode(tmp,vozBlob);
-  const trilha=await decode(tmp,trilhaSel.file);
-  const vin=vinhetaSel?await decode(tmp,vinhetaSel.file).catch(()=>null):null;
-  const efe=efeitoSel?await decode(tmp,efeitoSel.file).catch(()=>null):null;
+  const trilha=await decode(tmp,trilhaSel.pack?trilhaSel:trilhaSel.file);
+  const vin=vinhetaSel?await decode(tmp,vinhetaSel.pack?vinhetaSel:vinhetaSel.file).catch(()=>null):null;
+  const efe=efeitoSel?await decode(tmp,efeitoSel.pack?efeitoSel:efeitoSel.file).catch(()=>null):null;
   const abertura=vin?Math.min(vin.duration,4):1.2;
   const total=abertura+voz.duration+2.2;
   const off=new OfflineAudioContext(2,Math.ceil(total*44100),44100);
@@ -739,6 +778,83 @@ async function acaoAuto(){
   }finally{$('btnAuto').disabled=false;}
 }
 $('btnAuto').onclick=acaoAuto;
+
+// ---------- Pack Rádio Pro trancado com código (AES-GCM no aparelho) ----------
+function b64bytes(b64){const bin=atob(b64);const u=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;}
+async function chaveDoCodigo(codigo){
+  const norm=codigo.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64bytes(PACK_SALT),iterations:200000,hash:'SHA-256'},
+    base,{name:'AES-GCM',length:256},false,['decrypt']);
+}
+async function descriptografar(chave,b64){
+  const dados=b64bytes(b64);
+  const claro=await crypto.subtle.decrypt({name:'AES-GCM',iv:dados.slice(0,12)},chave,dados.slice(12));
+  return new Uint8Array(claro);
+}
+let packCarregado=false;
+function carregarPack(){
+  if(packCarregado)return Promise.resolve();
+  return new Promise((resolve,reject)=>{
+    let n=0;
+    const proximo=()=>{
+      if(n>=PACK_CHUNKS){packCarregado=true;resolve();return;}
+      n++;const sc=document.createElement('script');sc.src='pack'+n+'.js';
+      sc.onload=proximo;sc.onerror=()=>reject(new Error('Não consegui baixar o pack. Confira a internet e tente de novo.'));
+      document.head.appendChild(sc);
+    };
+    proximo();
+  });
+}
+async function urlDoPack(id){
+  if(packUrls.has(id))return packUrls.get(id);
+  try{
+    const claro=await descriptografar(packChave,window.PACK_B64[id]);
+    const url=URL.createObjectURL(new Blob([claro],{type:'audio/mpeg'}));
+    packUrls.set(id,url);return url;
+  }catch(e){return null;}
+}
+async function desbloquearPack(codigo,silencioso){
+  const st=$('stPack');
+  try{
+    if(!silencioso){st.className='status';st.textContent='🔓 Conferindo o código e abrindo o teu pack...';}
+    const chave=await chaveDoCodigo(codigo);
+    const prova=await descriptografar(chave,PACK_VERIFY);
+    if(new TextDecoder().decode(prova)!=='SPOT-PACK-OK')throw new Error('codigo');
+    await carregarPack();
+    packChave=chave;packAberto=true;
+    try{localStorage.setItem('spot-pack-codigo',codigo);}catch(e){}
+    $('packForm').style.display='none';$('btnTrancar').style.display='block';
+    const q=cat=>PACK_ITENS.filter(i=>i.cat===cat).length;
+    st.className='status ok';
+    st.textContent='✅ Pack aberto! '+q('trilhas')+' trilhas, '+q('vinhetas')+' vinhetas e '+q('efeitos')+
+      ' efeitos do teu Pack Rádio Pro já estão nas etapas 4, 5 e 6, marcados com 📦. O código ficou guardado neste aparelho.';
+    aplicarTema(temaSel,false);montarCatalogos();
+    return true;
+  }catch(e){
+    if(!silencioso){st.className='status err';
+      st.textContent=e.message==='codigo'||e.name==='OperationError'
+        ?'❌ Esse código não abriu o pack. Confira se digitou certinho e tente de novo.'
+        :'❌ '+e.message;}
+    return false;
+  }
+}
+$('btnDesbloquear').onclick=()=>{
+  const codigo=$('packCodigo').value.trim();
+  if(!codigo){$('stPack').className='status err';$('stPack').textContent='Digita o código do pack primeiro.';return;}
+  desbloquearPack(codigo,false);
+};
+$('btnTrancar').onclick=()=>{
+  packAberto=false;packChave=null;pararAmostra();
+  packUrls.forEach(u=>URL.revokeObjectURL(u));packUrls.clear();
+  try{localStorage.removeItem('spot-pack-codigo');}catch(e){}
+  $('packForm').style.display='flex';$('btnTrancar').style.display='none';$('packCodigo').value='';
+  $('stPack').className='status';$('stPack').textContent='🔒 Pack trancado e código esquecido neste aparelho. O aplicativo continua com as trilhas próprias.';
+  aplicarTema(temaSel,false);montarCatalogos();
+};
+try{const salvo=localStorage.getItem('spot-pack-codigo');
+  if(salvo)desbloquearPack(salvo,true);}catch(e){}
 
 atualizarMedidores();
 setModo('auto');
