@@ -191,7 +191,7 @@ body.manual section.manual-only{display:block}
 
   <section id="tema">
     <h2><span class="num">2</span> Escolha o tema</h2>
-    <p class="sub" id="temaSub">Cada tema já vem com locutor, ritmo, trilha e efeitos indicados. No modo “Montar pra mim” é só tocar no tema e apertar o botão grande.</p>
+    <p class="sub" id="temaSub">Toque num tema pra <b>ouvir a amostra dele de graça</b> antes de decidir. Ouvir amostra, trocar tema, voz, trilha e vinheta <b>não gasta</b> geração. Só gasta 1 das 10 do dia quando você manda gerar a locução com o seu texto.</p>
     <div class="chips" id="temas"></div>
     <div class="suggest" id="sugestao"></div>
     <div id="autoBox">
@@ -295,14 +295,15 @@ const TRILHAS_PROPRIAS=[
 ];
 const pack=window.CATALOGO_PACK||[];
 const TEMAS=[
- {nome:'🚗 Carro de som',voz:'voice_r5fer4fx0i10',trilha:'Chamada Carro de Som',vinheta:'Aumente o volume',efeito:'apito',dica:'Voz grave com emoção, fanfarra de rua e vinheta de abertura chamando o bairro.'},
- {nome:'🛒 Supermercado',voz:'voice_f5hruqwghtou',trilha:'Comercial Animada',vinheta:'TODO MUNDO OUVE',efeito:'uau',dica:'Feirão explosivo pra preço e oferta do dia.'},
- {nome:'👕 Loja / Varejo',voz:'voice_temxcuqm2vup',trilha:'Comercial Animada',vinheta:'LANÇAMENTO',efeito:'uepa',dica:'Locutor master com trilha comercial animada.'},
- {nome:'🎉 Promoção',voz:'voice_g6iga0z753bq',trilha:'Alegre Samba-Pop',vinheta:'A festa',efeito:'uau',dica:'Super promoções com ritmo alegre.'},
- {nome:'🎄 Natal',voz:'voice_5x0fghdxo8cu',trilha:'natal',vinheta:'natal',efeito:'natal',dica:'Ritmo natalino; trilha de Natal do pack em breve.'},
- {nome:'💊 Farmácia / Suave',voz:'voice_k0xhs9jm6197',trilha:'Institucional Clássica',vinheta:'',efeito:'',dica:'Voz feminina suave e carinhosa, trilha calma, sem gritaria.'},
- {nome:'🎂 Festa de Criança',voz:'voice_zgebd6dxbvto',trilha:'Alegre Samba-Pop',vinheta:'A festa',efeito:'uau',dica:'Voz de criança animada com ritmo alegre de festa.'},
- {nome:'🏛️ Institucional',voz:'voice_v8lhofqitzyj',trilha:'Institucional Clássica',vinheta:'O som da cidade',efeito:'',dica:'Voz de respeito, trilha clássica, sem gritaria.'},
+ {nome:'🚗 Carro de som',estilo:'Locutor brasileiro de carro de som: potente, forte, animado, ritmo rápido e marcado, muita emoção, chamando o bairro. Nunca calmo, lento ou macio.',voz:'voice_r5fer4fx0i10',trilha:'Chamada Carro de Som',vinheta:'Aumente o volume',efeito:'apito',dica:'Voz grave com emoção, fanfarra de rua e vinheta de abertura chamando o bairro.'},
+ {nome:'🛒 Supermercado',estilo:'Locutor brasileiro de feirão de supermercado: explosivo, animado, ritmo rápido, ênfase forte nos preços e ofertas. Nunca calmo ou lento.',voz:'voice_f5hruqwghtou',trilha:'Comercial Animada',vinheta:'TODO MUNDO OUVE',efeito:'uau',dica:'Feirão explosivo pra preço e oferta do dia.'},
+ {nome:'👕 Loja / Varejo',estilo:'Locutor brasileiro comercial de loja: forte, animado, confiante, ritmo marcado, convidando pra entrar e aproveitar. Nunca calmo ou lento.',voz:'voice_temxcuqm2vup',trilha:'Comercial Animada',vinheta:'LANÇAMENTO',efeito:'uepa',dica:'Locutor master com trilha comercial animada.'},
+ {nome:'🎉 Promoção',estilo:'Locutor brasileiro de promoção: alegre, animado, ritmo rápido e festivo, muita energia nas ofertas.',voz:'voice_g6iga0z753bq',trilha:'Alegre Samba-Pop',vinheta:'A festa',efeito:'uau',dica:'Super promoções com ritmo alegre.'},
+ {nome:'🎄 Natal',estilo:'Locutor brasileiro natalino: animado e caloroso, ritmo alegre de festa de fim de ano, convidando as famílias.',voz:'voice_5x0fghdxo8cu',trilha:'natal',vinheta:'natal',efeito:'natal',dica:'Ritmo natalino; trilha de Natal do pack em breve.'},
+ {nome:'💊 Farmácia / Suave',estilo:'Locutora brasileira suave e carinhosa, calma e acolhedora, ritmo tranquilo e claro, transmitindo confiança e cuidado. Sem gritaria, sem pressa.',voz:'voice_k0xhs9jm6197',trilha:'Institucional Clássica',vinheta:'',efeito:'',dica:'Voz feminina suave e carinhosa, trilha calma, sem gritaria.'},
+ {nome:'🎂 Festa de Criança',estilo:'Voz de personagem de festa infantil: aguda, alegre e animada, ritmo divertido, chamando a criançada pra brincar.',voz:'voice_zgebd6dxbvto',trilha:'Alegre Samba-Pop',vinheta:'A festa',efeito:'uau',dica:'Voz de criança animada com ritmo alegre de festa.'},
+ {nome:'🐶 Veterinária / Pet',estilo:'Locutora brasileira acolhedora e animada, carinhosa com quem ama o pet, ritmo claro e confiante, transmitindo cuidado e urgência quando precisa. Sem gritaria.',voz:'voice_k0xhs9jm6197',trilha:'Institucional Clássica',vinheta:'',efeito:'',dica:'Voz suave e acolhedora pra quem ama o bichinho, trilha calma e confiança.'},
+ {nome:'🏛️ Institucional',estilo:'Locutor brasileiro institucional: voz de respeito, firme e clara, ritmo pausado e confiante, sem gritaria.',voz:'voice_v8lhofqitzyj',trilha:'Institucional Clássica',vinheta:'O som da cidade',efeito:'',dica:'Voz de respeito, trilha clássica, sem gritaria.'},
 ];
 let vozSel=VOZES[0], vozBlob=null, temaSel=TEMAS[0], modo='auto';
 
@@ -395,14 +396,18 @@ function mostrarErro(el,data,status,aoTentar){
   const b=document.createElement('button');b.className='retry';b.textContent='🔄 Tentar de novo';
   b.onclick=aoTentar;el.appendChild(document.createElement('br'));el.appendChild(b);
 }
+const cacheGeradas=new Map();let ultimaDoCache=false;
 async function gerarLocucao(texto){
+  const chave=texto+'|'+vozSel.id+'|'+temaSel.nome;
+  if(cacheGeradas.has(chave)){ultimaDoCache=true;return cacheGeradas.get(chave);}
+  ultimaDoCache=false;
   const r=await fetch('https://meu-ingles-livid.vercel.app/api/gemini-tts',{method:'POST',
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify({text:texto,voice:vozSel.id,lang:'pt-BR',
-      style:'Locutor brasileiro de propaganda: potente, forte, animado, ritmo rápido e marcado, muita emoção, ênfase nas ofertas. Nunca calmo, lento ou macio.'})});
+      style:temaSel.estilo||'Locutor brasileiro de propaganda: potente, forte, animado, ritmo rápido e marcado, muita emoção.'})});
   const data=await r.json().catch(()=>({}));
   if(!r.ok||!data.audio){const e=new Error('gerar');e.data=data;e.status=r.status;throw e;}
-  return audioDoServidor(data);
+  const blob=audioDoServidor(data);cacheGeradas.set(chave,blob);return blob;
 }
 // O servidor devolve PCM cru (audio/l16): o celular não toca nem decodifica isso.
 // Aqui a gente embrulha o PCM num WAV de verdade antes de ouvir/mixar.
@@ -432,7 +437,7 @@ async function acaoGerarManual(){
     vozBlob=await gerarLocucao(texto);
     const p=$('playerVoz');p.src=URL.createObjectURL(vozBlob);p.style.display='block';p.play().catch(()=>{});
     $('stVoz').className='status ok';
-    $('stVoz').textContent='✅ Locução pronta! Ouça, troque de voz se quiser testar outra, e desça pra trilha e mixagem.';
+    $('stVoz').textContent=(ultimaDoCache?'✅ Essa você já tinha gerado: ouviu de novo de graça, sem gastar geração. ':'✅ Locução pronta! Essa gastou 1 das 10 gerações de hoje. ')+'Ouça quantas vezes quiser, troque de tema ou voz pra ouvir a amostra de graça, e só gere de novo se quiser outra versão. Depois desça pra trilha e mixagem.';
   }catch(e){mostrarErro($('stVoz'),e.data,e.status,acaoGerarManual);}
   finally{$('btnGerar').disabled=false;}
 }
@@ -451,7 +456,7 @@ async function acaoOuvirTexto(){
     const p=$('playerTexto');p.src=url;p.style.display='block';p.play().catch(()=>{});
     const pv=$('playerVoz');pv.src=url;pv.style.display='block';
     $('stTexto').className='status ok';
-    $('stTexto').textContent='✅ Locução pronta! Ouça aí em cima. Gostou? Desça a tela: escolha o tema, troque a voz se quiser, ouça o conjunto com a trilha e baixe no final.';
+    $('stTexto').textContent=(ultimaDoCache?'✅ Essa você já tinha gerado: ouviu de novo de graça. ':'✅ Locução pronta! Essa gastou 1 das 10 gerações de hoje. ')+'Ouça aí em cima quantas vezes quiser. Trocar tema, voz, trilha e vinheta e ouvir as amostras é de graça; só gerar outra versão gasta outra geração.';
     $('stVoz').className='status ok';
     $('stVoz').textContent='✅ Locução já gerada no passo 1. Troque de voz e gere de novo só se quiser testar outra.';
   }catch(e){mostrarErro($('stTexto'),e.data,e.status,acaoOuvirTexto);}
@@ -505,7 +510,9 @@ function aplicarTema(t,mostrar){
       `Locutor <b>${vozSel.nome}</b>, trilha <b>${nomeSelecionado($('selTrilha'))}</b>`+
       ($('selVinheta').value?`, vinheta <b>${nomeSelecionado($('selVinheta'))}</b>`:'')+
       ($('selEfeito').value?`, efeito <b>${nomeSelecionado($('selEfeito'))}</b>`:'')+
-      `. No modo “Eu monto” você troca o que quiser.`;
+      `.<br><b>▶ Amostra grátis tocando:</b> é assim que esse tema soa. Gostou? Aperte “Ouvir a locução” ou “Montar minha propaganda” pra gerar com o seu texto (gasta 1 das 10 de hoje). Não gostou? Toque em outro tema e ouça, sem gastar nada.`;
+    s.scrollIntoView({behavior:'smooth',block:'nearest'});
+    if(vozSel.amostra){const a=new Audio(resolverAudio(vozSel.amostra));a.play().catch(()=>{});}
   }
 }
 const boxT=$('temas');
@@ -514,7 +521,7 @@ TEMAS.forEach(t=>{
   b.onclick=()=>aplicarTema(t);
   boxT.appendChild(b);
 });
-aplicarTema(TEMAS[0]);
+aplicarTema(TEMAS[0],false);
 
 // ---------- mixagem no navegador ----------
 $('volTrilha').oninput=e=>$('volLbl').textContent=e.target.value+'%';
