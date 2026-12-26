@@ -97,6 +97,20 @@ textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(25
   background:var(--acc);color:#201300;font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center}
 .grid2 .card .ind{display:none;position:absolute;top:5px;left:6px;font-size:12px}
 .grid2 .card.indicado .ind{display:block}
+/* trilha/vinheta/efeito: card grande, rolagem vertical só dentro dele */
+.listacard{background:linear-gradient(165deg,rgba(255,255,255,.05),rgba(255,255,255,0) 45%),#0e1830;
+  border:1px solid var(--line);border-radius:18px;padding:10px}
+.listascroll{position:relative;max-height:min(58vh,520px);overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;padding:2px 2px 6px;scrollbar-width:thin}
+.listascroll::-webkit-scrollbar{width:5px}
+.listascroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+.listanav{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px}
+.listanav .dica{color:var(--mut);font-size:12px;text-align:center}
+.listacard .grid2{gap:7px}
+.listacard .grid2 .card{padding:18px 6px 7px;border-radius:13px}
+.listacard .grid2 .card .t{font-size:11px;min-height:26px}
+.listacard .grid2 .card .d{font-size:9.5px;margin-top:2px}
+.listacard .playbtn{width:30px;height:30px;font-size:12px;margin-top:4px}
 .ficando{background:linear-gradient(120deg,#00c2ff,#7c4dff)!important;box-shadow:0 10px 26px rgba(0,194,255,.35)!important}
 .catbar .chip{padding:8px 13px;font-size:13px}
 .card{background:linear-gradient(160deg,var(--card2),#16213d);border:2px solid var(--line);
@@ -210,7 +224,7 @@ body.manual section.manual-only{display:block}
   </div>
   <div class="status" id="stPack"></div>
   <button id="btnTrancar" class="big big2" style="display:none">🔒 Trancar e esquecer o código</button>
-  <p class="versao">Spot Claudio · versão 15 — vozes menores passando pela tela</p>
+  <p class="versao">Spot Claudio · versão 16 — trilha, vinheta e efeito em card com rolagem por dentro</p>
   <button class="big" id="btnFecharConfig" style="margin-top:14px">Fechar</button>
 </div>
 <main>
@@ -302,7 +316,10 @@ body.manual section.manual-only{display:block}
   <section id="trilha" class="manual-only">
     <h2><span class="num">4</span> Trilha de fundo 🎵</h2>
     <p class="sub">Toque numa trilha pra <b>ouvir e já escolher</b> (de graça). Tocou de novo, para. As com ⭐ são as indicadas pro jeito de falar que você escolheu — mas pode usar qualquer uma.</p>
-    <div class="grid2" id="trilhas"></div>
+    <div class="listacard">
+      <div class="listascroll" id="rolTrilhas" aria-label="Trilhas, deslize para cima dentro do card para ver mais"><div class="grid2" id="trilhas"></div></div>
+      <div class="listanav"><span class="dica">👆 deslize pra cima dentro do card pra ver mais trilhas</span></div>
+    </div>
     <p class="packaviso" id="packAviso">🔐 Quer as trilhas, vinhetas e efeitos do teu Pack Rádio Pro? Abre o botão ⚙️ lá em cima e desbloqueia com o teu código.</p>
     <button class="big ficando" data-ficando="playerFicando4">▶ Ouvir como está ficando</button>
     <audio id="playerFicando4" controls style="display:none"></audio>
@@ -312,7 +329,10 @@ body.manual section.manual-only{display:block}
   <section id="vinheta" class="manual-only">
     <h2><span class="num">5</span> Vinheta de abertura 📣</h2>
     <p class="sub">É aquele somzinho que chama atenção <b>antes</b> do locutor falar. Toque pra ouvir e escolher, ou deixe <b>Sem vinheta</b>.</p>
-    <div class="grid2" id="vinhetas"></div>
+    <div class="listacard">
+      <div class="listascroll" id="rolVinhetas" aria-label="Vinhetas, deslize para cima dentro do card para ver mais"><div class="grid2" id="vinhetas"></div></div>
+      <div class="listanav"><span class="dica">👆 deslize pra cima dentro do card pra ver mais vinhetas</span></div>
+    </div>
     <button class="big ficando" data-ficando="playerFicando5">▶ Ouvir como está ficando</button>
     <audio id="playerFicando5" controls style="display:none"></audio>
     <div class="status" data-stficando></div>
@@ -321,7 +341,10 @@ body.manual section.manual-only{display:block}
   <section id="efeito" class="manual-only">
     <h2><span class="num">6</span> Efeito de fechamento ✨</h2>
     <p class="sub">Um som no <b>final</b> da propaganda, depois que o locutor termina. Toque pra ouvir e escolher, ou deixe <b>Sem efeito</b>.</p>
-    <div class="grid2" id="efeitos"></div>
+    <div class="listacard">
+      <div class="listascroll" id="rolEfeitos" aria-label="Efeitos, deslize para cima dentro do card para ver mais"><div class="grid2" id="efeitos"></div></div>
+      <div class="listanav"><span class="dica">👆 deslize pra cima dentro do card pra ver mais efeitos</span></div>
+    </div>
     <button class="big ficando" data-ficando="playerFicando6">▶ Ouvir como está ficando</button>
     <audio id="playerFicando6" controls style="display:none"></audio>
     <div class="status" data-stficando></div>
@@ -703,6 +726,15 @@ function montarGrade(idBox,itens,getSel,setSel,semNome){
       else if(it.file)tocarAmostra(it.file,'cat:'+it.file); else pararAmostra();
     };
     box.appendChild(b);
+  });
+  mostrarMarcadoNaLista(box);
+}
+// o card já abre mostrando o item marcado, sem ele precisar caçar
+function mostrarMarcadoNaLista(box){
+  const rol=box.closest('.listascroll');if(!rol)return;
+  const sel=box.querySelector('.card.sel');if(!sel)return;
+  requestAnimationFrame(()=>{
+    rol.scrollTop=Math.max(0,sel.offsetTop-(rol.clientHeight-sel.offsetHeight)/2);
   });
 }
 function atualizarCardMontagem(){
