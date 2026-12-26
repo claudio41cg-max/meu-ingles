@@ -63,30 +63,42 @@ textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(25
 .meter{flex:1;min-width:104px;background:var(--card2);border:1px solid var(--line);
   border-radius:14px;padding:10px 12px;font-size:12.5px;color:var(--mut);text-align:center}
 .meter b{color:var(--txt);font-size:15px;display:block;margin-top:2px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-@media(min-width:560px){.grid{grid-template-columns:repeat(4,1fr)}}
-#vozes .card{padding:12px 8px 11px;text-align:center;border-radius:16px;position:relative}
-#vozes .card .t{font-size:12.5px;line-height:1.25;min-height:31px;display:flex;align-items:center;justify-content:center}
+/* vozes: card único com carrossel horizontal, cards menores passando pela tela */
+.vozcard{background:linear-gradient(165deg,rgba(255,255,255,.05),rgba(255,255,255,0) 45%),#0e1830;
+  border:1px solid var(--line);border-radius:18px;padding:12px 10px 10px}
+.vozcarousel{position:relative;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 8px;
+  scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.vozcarousel::-webkit-scrollbar{display:none}
+#vozes .card{flex:0 0 112px;width:112px;scroll-snap-align:start;
+  padding:25px 8px 10px;text-align:center;border-radius:15px;position:relative}
+#vozes .card .t{font-size:12px;line-height:1.25;min-height:45px;display:flex;align-items:center;justify-content:center;overflow-wrap:break-word}
 #vozes .card .d{font-size:10.5px;line-height:1.3;min-height:27px}
-#vozes .card.sel::after{content:'✓';position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;
-  background:var(--acc);color:#201300;font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center}
-.playbtn{width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(255,179,0,.65);
-  background:rgba(255,179,0,.14);color:var(--acc);font-size:17px;cursor:pointer;font-family:inherit;
-  display:inline-flex;align-items:center;justify-content:center;margin-top:8px;padding-left:3px}
+#vozes .card.sel::after{content:'✓';position:absolute;top:5px;right:5px;width:18px;height:18px;border-radius:50%;
+  background:var(--acc);color:#201300;font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center}
+.voznav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+.voznav .dica{color:var(--mut);font-size:12px;text-align:center;flex:1}
+.vozseta{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);
+  background:var(--card2);color:var(--txt);font-size:20px;line-height:1;cursor:pointer;font-family:inherit;
+  display:inline-flex;align-items:center;justify-content:center}
+.vozseta:active{border-color:var(--acc);color:var(--acc)}
+.playbtn{width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,179,0,.65);
+  background:rgba(255,179,0,.14);color:var(--acc);font-size:15px;cursor:pointer;font-family:inherit;
+  display:inline-flex;align-items:center;justify-content:center;margin-top:7px;padding-left:3px}
 .playbtn:active{background:rgba(255,179,0,.32)}
 .playbtn.off{opacity:.45;color:var(--mut);border-color:var(--line);background:transparent;font-size:13px;padding-left:0}
-.catbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-@media(min-width:560px){.grid2{grid-template-columns:repeat(3,1fr)}}
-.grid2 .card{padding:14px 12px;text-align:center;position:relative}
-.grid2 .card .t{font-size:14px;min-height:36px;display:flex;align-items:center;justify-content:center}
-.grid2 .card .d{font-size:11.5px}
-.grid2 .card.sel::after{content:'✓';position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;
-  background:var(--acc);color:#201300;font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center}
-.grid2 .card .ind{display:none;position:absolute;top:6px;left:6px;font-size:13px}
+.catbar{display:flex;gap:7px;flex-wrap:nowrap;overflow-x:auto;margin-bottom:10px;padding-bottom:2px;scrollbar-width:none}
+.catbar::-webkit-scrollbar{display:none}
+.catbar .chip{flex:0 0 auto}
+.grid2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid2 .card{padding:24px 7px 10px;text-align:center;position:relative;border-radius:15px}
+.grid2 .card .t{font-size:12.5px;line-height:1.25;min-height:32px;display:flex;align-items:center;justify-content:center;overflow-wrap:break-word}
+.grid2 .card .d{font-size:10.5px;line-height:1.3}
+.grid2 .card.sel::after{content:'✓';position:absolute;top:5px;right:5px;width:18px;height:18px;border-radius:50%;
+  background:var(--acc);color:#201300;font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center}
+.grid2 .card .ind{display:none;position:absolute;top:5px;left:6px;font-size:12px}
 .grid2 .card.indicado .ind{display:block}
 .ficando{background:linear-gradient(120deg,#00c2ff,#7c4dff)!important;box-shadow:0 10px 26px rgba(0,194,255,.35)!important}
-.catbar .chip{padding:9px 15px;font-size:13px}
+.catbar .chip{padding:8px 13px;font-size:13px}
 .card{background:linear-gradient(160deg,var(--card2),#16213d);border:2px solid var(--line);
   border-radius:17px;padding:14px;cursor:pointer;text-align:left;color:var(--txt);font:inherit;width:100%;
   transition:transform .12s,border-color .12s,box-shadow .12s}
@@ -168,7 +180,7 @@ body.manual section.manual-only{display:block}
 .switch{flex:0 0 auto;width:104px;border:2px solid var(--line);border-radius:999px;padding:12px 6px;font-family:inherit;font-weight:900;font-size:14.5px;cursor:pointer;background:transparent;color:var(--mut)}
 .switch.on{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(255,87,34,.35)}
 .packaviso{font-size:13.5px;color:var(--mut);margin-top:10px}
-#vozes .card .ind{display:none;position:absolute;top:6px;left:6px;font-size:13px}
+#vozes .card .ind{display:none;position:absolute;top:5px;left:6px;font-size:12px}
 #vozes .card.indicado .ind{display:block}
 .velbar{display:flex;gap:9px;flex-wrap:wrap;margin-top:6px}
 .velbar .chip{flex:1;min-width:100px;text-align:center}
@@ -198,7 +210,7 @@ body.manual section.manual-only{display:block}
   </div>
   <div class="status" id="stPack"></div>
   <button id="btnTrancar" class="big big2" style="display:none">🔒 Trancar e esquecer o código</button>
-  <p class="versao">Spot Claudio · versão 14 — voz e jeito de falar separados</p>
+  <p class="versao">Spot Claudio · versão 15 — vozes menores passando pela tela</p>
   <button class="big" id="btnFecharConfig" style="margin-top:14px">Fechar</button>
 </div>
 <main>
@@ -233,8 +245,15 @@ body.manual section.manual-only{display:block}
   <section id="voz">
     <h2><span class="num">2</span> Escolha a voz</h2>
     <p class="sub">Aqui é <b>só a voz</b>, o timbre do locutor. Toque no ▶ pra ouvir e já escolher. A ⭐ marca a voz indicada pro jeito de falar escolhido — mas pode usar qualquer uma. Trocar a voz só marca: a locução nova só gera quando você apertar ▶ Ouvir como está ficando.</p>
-    <div class="catbar" id="catVozes"></div>
-    <div class="grid" id="vozes"></div>
+    <div class="vozcard">
+      <div class="catbar" id="catVozes"></div>
+      <div class="vozcarousel" id="vozes" aria-label="Vozes, deslize para o lado para ver mais"></div>
+      <div class="voznav">
+        <button class="vozseta" id="vozAntes" aria-label="Vozes anteriores">‹</button>
+        <span class="dica">👉 deslize para o lado pra ver mais vozes</span>
+        <button class="vozseta" id="vozDepois" aria-label="Próximas vozes">›</button>
+      </div>
+    </div>
     <button class="big big2" id="btnProximoPasso">✅ Usar esta voz e ir pro jeito de falar →</button>
     <button class="big" id="btnGerar">🎙️ Gerar a locução</button>
     <div class="status" id="stVoz"></div>
@@ -493,6 +512,15 @@ function montarVozes(){
     };
     gridV.appendChild(b);
   });
+  mostrarVozMarcada();
+}
+// o carrossel já abre mostrando a voz marcada, sem ele precisar caçar
+function mostrarVozMarcada(){
+  const car=$('vozes');if(!car)return;
+  const sel=car.querySelector('.card.sel');if(!sel)return;
+  requestAnimationFrame(()=>{
+    car.scrollLeft=Math.max(0,sel.offsetLeft-(car.clientWidth-sel.offsetWidth)/2);
+  });
 }
 const catBar=$('catVozes');
 CATS.forEach(([id,nome])=>{
@@ -502,6 +530,8 @@ document.querySelectorAll('audio').forEach(a=>a.addEventListener('play',()=>para
   catBar.appendChild(b);
 });
 montarVozes();
+$('vozAntes').onclick=()=>$('vozes').scrollBy({left:-240,behavior:'smooth'});
+$('vozDepois').onclick=()=>$('vozes').scrollBy({left:240,behavior:'smooth'});
 $('btnProximoPasso').onclick=()=>{
   $('stVoz').className='status ok';
   $('stVoz').textContent='✅ Voz escolhida: '+vozSel.nome+'. Agora o jeito de falar.';
@@ -509,6 +539,12 @@ $('btnProximoPasso').onclick=()=>{
 };
 function selecionarVoz(v){
   vozSel=v;
+  // se o filtro atual esconde a voz marcada, volta pra Todas pra ela aparecer no carrossel
+  if(catSel!=='todas'&&v.cat!==catSel){
+    catSel='todas';
+    document.querySelectorAll('#catVozes .chip').forEach((c,i)=>c.classList.toggle('sel',CATS[i][0]==='todas'));
+    montarVozes();return;
+  }
   document.querySelectorAll('#vozes .card').forEach(c=>c.classList.toggle('sel',c.dataset.vid===v.id));
 }
 function marcarVozesIndicadas(){
