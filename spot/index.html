@@ -168,6 +168,11 @@ body.manual section.manual-only{display:block}
 .switch{flex:0 0 auto;width:104px;border:2px solid var(--line);border-radius:999px;padding:12px 6px;font-family:inherit;font-weight:900;font-size:14.5px;cursor:pointer;background:transparent;color:var(--mut)}
 .switch.on{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(255,87,34,.35)}
 .packaviso{font-size:13.5px;color:var(--mut);margin-top:10px}
+#vozes .card .ind{display:none;position:absolute;top:6px;left:6px;font-size:13px}
+#vozes .card.indicado .ind{display:block}
+.velbar{display:flex;gap:9px;flex-wrap:wrap;margin-top:6px}
+.velbar .chip{flex:1;min-width:100px;text-align:center}
+.versao{color:var(--mut);font-size:12.5px;margin-top:12px}
 @media(max-width:480px){.hero h1{font-size:28px}.modes{grid-template-columns:1fr 1fr;gap:9px}
   .mode{padding:15px 12px}.mode .t{font-size:15.5px}}
 </style>
@@ -193,6 +198,7 @@ body.manual section.manual-only{display:block}
   </div>
   <div class="status" id="stPack"></div>
   <button id="btnTrancar" class="big big2" style="display:none">🔒 Trancar e esquecer o código</button>
+  <p class="versao">Spot Claudio · versão 14 — voz e jeito de falar separados</p>
   <button class="big" id="btnFecharConfig" style="margin-top:14px">Fechar</button>
 </div>
 <main>
@@ -206,12 +212,12 @@ body.manual section.manual-only{display:block}
     <button class="mode auto sel" id="modeAuto">
       <span class="ico">✨</span>
       <span class="t">Montar pra mim</span>
-      <span class="d">Você escreve e escolhe o tema. O aplicativo escolhe locutor, trilha, vinheta e efeito e monta tudo sozinho.</span>
+      <span class="d">Você escreve e escolhe o jeito de falar. O aplicativo escolhe a voz, a velocidade, a trilha, a vinheta e o efeito e monta tudo sozinho.</span>
     </button>
     <button class="mode" id="modeManual">
       <span class="ico">🎚️</span>
       <span class="t">Eu monto</span>
-      <span class="d">Você mexe em tudo: voz, tema, trilha, vinheta, efeito e volumes, do seu jeito.</span>
+      <span class="d">Você mexe em tudo, separado: voz, jeito de falar, velocidade, trilha, vinheta, efeito e volumes.</span>
     </button>
   </div>
 
@@ -220,14 +226,28 @@ body.manual section.manual-only{display:block}
     <p class="sub">Do jeito que o locutor vai falar. Preço, endereço e horário ajudam a vender.</p>
     <textarea id="txt" placeholder="Escreva aqui a sua propaganda, do jeito que o locutor vai falar.&#10;Ex.: Atenção, bairro! Hoje tem oferta especial na nossa loja, com preço bom de verdade. Rua principal, aberta das 8 às 18. Vem pra cá!"></textarea>
     <button class="big" id="btnOuvirTexto" style="margin-top:14px" disabled>▶️ Ouvir a locução</button>
-    <div class="status" id="stTexto">Escreva a propaganda e aperte ▶️ Ouvir a locução pra escutar como ficou. Depois desça a tela e vá montando: tema, voz, trilha e baixar no final.</div>
+    <div class="status" id="stTexto">Escreva a propaganda e aperte ▶️ Ouvir a locução pra escutar como ficou. Depois desça a tela e vá montando: voz, jeito de falar, trilha e baixar no final.</div>
     <audio id="playerTexto" controls style="display:none"></audio>
   </section>
 
-  <section id="tema">
-    <h2><span class="num">2</span> Escolha o tema</h2>
-    <p class="sub" id="temaSub">Toque num tema e a <b>sua propaganda vira aquele tema</b>: o mesmo texto, falado na voz e no estilo dele. Se essa versão já foi gerada antes, toca do guardado <b>de graça</b>; versão nova gasta 1 das 10 gerações do dia.</p>
-    <div class="chips" id="temas"></div>
+  <section id="voz">
+    <h2><span class="num">2</span> Escolha a voz</h2>
+    <p class="sub">Aqui é <b>só a voz</b>, o timbre do locutor. Toque no ▶ pra ouvir e já escolher. A ⭐ marca a voz indicada pro jeito de falar escolhido — mas pode usar qualquer uma. Trocar a voz só marca: a locução nova só gera quando você apertar ▶ Ouvir como está ficando.</p>
+    <div class="catbar" id="catVozes"></div>
+    <div class="grid" id="vozes"></div>
+    <button class="big big2" id="btnProximoPasso">✅ Usar esta voz e ir pro jeito de falar →</button>
+    <button class="big" id="btnGerar">🎙️ Gerar a locução</button>
+    <div class="status" id="stVoz"></div>
+    <audio id="playerVoz" controls style="display:none"></audio>
+  </section>
+
+  <section id="jeito">
+    <h2><span class="num">3</span> Jeito de falar</h2>
+    <p class="sub">Aqui é <b>como</b> a voz fala, separado de <b>quem</b> fala: carro de som, farmácia suave, festa de criança... A ⭐ marca o jeito que combina com a voz escolhida. Trocar o jeito só marca: a locução nova só gera quando você apertar ▶ Ouvir como está ficando — se aquela versão já foi gerada antes, é de graça; versão nova gasta 1 das 10 gerações do dia.</p>
+    <div class="grid2" id="jeitos"></div>
+    <label>Velocidade da fala</label>
+    <div class="velbar" id="velocidades"></div>
+    <p class="sub" style="margin-top:10px">A velocidade muda na <b>interpretação</b> do locutor, nunca acelerando a gravação depois.</p>
     <div class="suggest" id="sugestao"></div>
     <div id="autoBox">
       <button class="big auto" id="btnAuto">✨ Montar minha propaganda</button>
@@ -259,20 +279,10 @@ body.manual section.manual-only{display:block}
     <div class="status" data-stficando id="stMontagem">Gere a locução no passo 1 e depois deixe ou tire o que quiser aqui.</div>
   </section>
 
-  <section id="voz" class="manual-only">
-    <h2><span class="num">3</span> Escolha o locutor</h2>
-    <p class="sub">Toque no ▶ pra ouvir e já escolher aquela voz. Ela fica marcada com ✓. Gostou? Aperte o botão de ir pro próximo passo.</p>
-    <div class="catbar" id="catVozes"></div>
-    <div class="grid" id="vozes"></div>
-    <button class="big big2" id="btnProximoPasso">✅ Usar esta voz e ir pra trilha →</button>
-    <button class="big" id="btnGerar">🎙️ Gerar a locução</button>
-    <div class="status" id="stVoz"></div>
-    <audio id="playerVoz" controls style="display:none"></audio>
-  </section>
 
   <section id="trilha" class="manual-only">
     <h2><span class="num">4</span> Trilha de fundo 🎵</h2>
-    <p class="sub">Toque numa trilha pra <b>ouvir e já escolher</b> (de graça). Tocou de novo, para. As com ⭐ são as indicadas pro tema que você escolheu — mas pode usar qualquer uma.</p>
+    <p class="sub">Toque numa trilha pra <b>ouvir e já escolher</b> (de graça). Tocou de novo, para. As com ⭐ são as indicadas pro jeito de falar que você escolheu — mas pode usar qualquer uma.</p>
     <div class="grid2" id="trilhas"></div>
     <p class="packaviso" id="packAviso">🔐 Quer as trilhas, vinhetas e efeitos do teu Pack Rádio Pro? Abre o botão ⚙️ lá em cima e desbloqueia com o teu código.</p>
     <button class="big ficando" data-ficando="playerFicando4">▶ Ouvir como está ficando</button>
@@ -341,28 +351,28 @@ body.manual section.manual-only{display:block}
 <script>
 const $=id=>document.getElementById(id);
 const VOZES=[
- {id:'voice_r5fer4fx0i10',nome:'Carro de Som Grave Emoção',desc:'A favorita: grave e emocionada',cat:'locutores',amostra:'amostras/voz-custom-carro-de-som-grave-emocao-2026-12-22.mp3',fav:1},
- {id:'voice_t7zxy43vjqre',nome:'Carro de Som Clássico',desc:'Locutor de rua tradicional',cat:'locutores',amostra:'amostras/voz-custom-carro-de-som-2026-12-22.mp3'},
- {id:'voice_3sg20820bdl2',nome:'Carro de Som Grave',desc:'Clássico bem mais grave',cat:'locutores',amostra:'amostras/voz-custom-carro-de-som-grave-2026-12-22.mp3'},
- {id:'voice_temxcuqm2vup',nome:'Locutor Master Varejo',desc:'Grave, potente e animado',cat:'locutores',amostra:'amostras/voz-custom-locutor-master-varejo-2026-12-22.mp3'},
- {id:'voice_ei6uu8b0r3d0',nome:'Narrador Comercial Forte',desc:'Narrador forte e claro',cat:'locutores',amostra:'amostras/voz-custom-narrador-comercial-2026-12-22.mp3'},
- {id:'voice_f5hruqwghtou',nome:'Varejo Explosivo Feirão',desc:'Energia de feirão',cat:'locutores',amostra:'amostras/voz-custom-varejo-explosivo-2026-12-22.mp3'},
- {id:'voice_9q520nbcyd5a',nome:'Liquidação Feirão',desc:'Gritando oferta com alegria',cat:'locutores',amostra:'amostras/voz-custom-liquidacao-feirao-2026-12-22.mp3'},
- {id:'voice_9s5o7nvi50mc',nome:'Grave de Impacto',desc:'Voz de cinema, impacto',cat:'locutores',amostra:'amostras/voz-custom-grave-impacto-2026-12-22.mp3'},
- {id:'voice_izg8l7ct09ue',nome:'Varejo Dinâmico Jovem',desc:'Jovem, rápido e moderno',cat:'locutores',amostra:'amostras/voz-custom-varejo-dinamico-jovem-2026-12-22.mp3'},
- {id:'voice_j4417mq3dyue',nome:'FM Popular Maduro',desc:'Locutor de FM popular',cat:'locutores',amostra:'amostras/voz-custom-fm-popular-maduro-2026-12-23.mp3'},
- {id:'voice_v8lhofqitzyj',nome:'Voz de Respeito',desc:'Institucional, autoridade',cat:'locutores',amostra:'amostras/voz-custom-voz-de-respeito-2026-12-23.mp3'},
- {id:'voice_5x0fghdxo8cu',nome:'Clássico Popular',desc:'Tradição do carro de som',cat:'locutores',amostra:'amostras/voz-custom-classico-popular-2026-12-23.mp3'},
- {id:'voice_g6iga0z753bq',nome:'Super Promoções',desc:'Explosão de desconto',cat:'locutores',amostra:'amostras/voz-custom-super-promocoes-2026-12-23.mp3'},
- {id:'voice_wjsghwud6mf4',nome:'Chamadas de Impacto',desc:'Frases curtas de impacto',cat:'locutores',amostra:'amostras/voz-custom-chamadas-de-impacto-2026-12-23.mp3'},
- {id:'voice_51smjg34oi50',nome:'Locutora Animada',desc:'Feminina animada de varejo',cat:'femininas',amostra:'amostras/voz-custom-locutora-varejo-2026-12-22.mp3'},
- {id:'voice_cmrnsln0obtr',nome:'Locutora Forte',desc:'Feminina forte e comandando',cat:'femininas',amostra:'amostras/voz-custom-locutora-forte-varejo-2026-12-22.mp3'},
- {id:'voice_k0xhs9jm6197',nome:'Locutora Suave Farmácia',desc:'Suave e carinhosa, farmácia',cat:'femininas',amostra:'amostras/voz-custom-locutora-suave-farmacia-2026-12-23.mp3'},
- {id:'voice_g27htbw5wcg5',nome:'Locutora Jovem Promoções',desc:'Jovem e animada pra promoção',cat:'femininas',amostra:null},
- {id:'voice_8d1s7m7leafl',nome:'Locutora Calma Institucional',desc:'Calma e elegante, serviços',cat:'femininas',amostra:null},
- {id:'voice_odsbj2lu30c5',nome:'Locutora Alegre Varejo',desc:'Alegre e divertida de varejo',cat:'femininas',amostra:null},
- {id:'voice_zgebd6dxbvto',nome:'Criança Animada Festa',desc:'Pra festa de criança',cat:'criancas',amostra:'amostras/voz-custom-crianca-animada-festa-2026-12-23.mp3'},
- {id:'voice_4nogo1ie5m1o',nome:'Criança Menina Festa',desc:'Menina alegre pra festa',cat:'criancas',amostra:'amostras/voz-custom-crianca-menina-festa-2026-12-23.mp3'},
+ {id:'voice_r5fer4fx0i10',nome:'Carro de Som Grave Emoção',desc:'A favorita: grave e emocionada',cat:'locutores',jeitos:['carro', 'supermercado', 'promocao'],amostra:'amostras/voz-custom-carro-de-som-grave-emocao-2026-12-22.mp3',fav:1},
+ {id:'voice_t7zxy43vjqre',nome:'Carro de Som Clássico',desc:'Locutor de rua tradicional',cat:'locutores',jeitos:['carro', 'natal', 'loja'],amostra:'amostras/voz-custom-carro-de-som-2026-12-22.mp3'},
+ {id:'voice_3sg20820bdl2',nome:'Carro de Som Grave',desc:'Clássico bem mais grave',cat:'locutores',jeitos:['carro', 'supermercado'],amostra:'amostras/voz-custom-carro-de-som-grave-2026-12-22.mp3'},
+ {id:'voice_temxcuqm2vup',nome:'Locutor Master Varejo',desc:'Grave, potente e animado',cat:'locutores',jeitos:['loja', 'supermercado', 'carro'],amostra:'amostras/voz-custom-locutor-master-varejo-2026-12-22.mp3'},
+ {id:'voice_ei6uu8b0r3d0',nome:'Narrador Comercial Forte',desc:'Narrador forte e claro',cat:'locutores',jeitos:['loja', 'institucional', 'supermercado'],amostra:'amostras/voz-custom-narrador-comercial-2026-12-22.mp3'},
+ {id:'voice_f5hruqwghtou',nome:'Varejo Explosivo Feirão',desc:'Energia de feirão',cat:'locutores',jeitos:['supermercado', 'promocao', 'carro'],amostra:'amostras/voz-custom-varejo-explosivo-2026-12-22.mp3'},
+ {id:'voice_9q520nbcyd5a',nome:'Liquidação Feirão',desc:'Gritando oferta com alegria',cat:'locutores',jeitos:['promocao', 'supermercado'],amostra:'amostras/voz-custom-liquidacao-feirao-2026-12-22.mp3'},
+ {id:'voice_9s5o7nvi50mc',nome:'Grave de Impacto',desc:'Voz de cinema, impacto',cat:'locutores',jeitos:['carro', 'promocao', 'institucional'],amostra:'amostras/voz-custom-grave-impacto-2026-12-22.mp3'},
+ {id:'voice_izg8l7ct09ue',nome:'Varejo Dinâmico Jovem',desc:'Jovem, rápido e moderno',cat:'locutores',jeitos:['loja', 'promocao', 'supermercado'],amostra:'amostras/voz-custom-varejo-dinamico-jovem-2026-12-22.mp3'},
+ {id:'voice_j4417mq3dyue',nome:'FM Popular Maduro',desc:'Locutor de FM popular',cat:'locutores',jeitos:['loja', 'carro', 'institucional'],amostra:'amostras/voz-custom-fm-popular-maduro-2026-12-23.mp3'},
+ {id:'voice_v8lhofqitzyj',nome:'Voz de Respeito',desc:'Institucional, autoridade',cat:'locutores',jeitos:['institucional', 'loja'],amostra:'amostras/voz-custom-voz-de-respeito-2026-12-23.mp3'},
+ {id:'voice_5x0fghdxo8cu',nome:'Clássico Popular',desc:'Tradição do carro de som',cat:'locutores',jeitos:['natal', 'carro', 'loja'],amostra:'amostras/voz-custom-classico-popular-2026-12-23.mp3'},
+ {id:'voice_g6iga0z753bq',nome:'Super Promoções',desc:'Explosão de desconto',cat:'locutores',jeitos:['promocao', 'supermercado', 'loja'],amostra:'amostras/voz-custom-super-promocoes-2026-12-23.mp3'},
+ {id:'voice_wjsghwud6mf4',nome:'Chamadas de Impacto',desc:'Frases curtas de impacto',cat:'locutores',jeitos:['carro', 'promocao', 'supermercado'],amostra:'amostras/voz-custom-chamadas-de-impacto-2026-12-23.mp3'},
+ {id:'voice_51smjg34oi50',nome:'Locutora Animada',desc:'Feminina animada de varejo',cat:'femininas',jeitos:['loja', 'promocao', 'supermercado'],amostra:'amostras/voz-custom-locutora-varejo-2026-12-22.mp3'},
+ {id:'voice_cmrnsln0obtr',nome:'Locutora Forte',desc:'Feminina forte e comandando',cat:'femininas',jeitos:['loja', 'promocao', 'carro'],amostra:'amostras/voz-custom-locutora-forte-varejo-2026-12-22.mp3'},
+ {id:'voice_k0xhs9jm6197',nome:'Locutora Suave Farmácia',desc:'Suave e carinhosa, farmácia',cat:'femininas',jeitos:['farmacia', 'vet', 'institucional'],amostra:'amostras/voz-custom-locutora-suave-farmacia-2026-12-23.mp3'},
+ {id:'voice_g27htbw5wcg5',nome:'Locutora Jovem Promoções',desc:'Jovem e animada pra promoção',cat:'femininas',jeitos:['promocao', 'loja'],amostra:null},
+ {id:'voice_8d1s7m7leafl',nome:'Locutora Calma Institucional',desc:'Calma e elegante, serviços',cat:'femininas',jeitos:['institucional', 'farmacia', 'vet'],amostra:null},
+ {id:'voice_odsbj2lu30c5',nome:'Locutora Alegre Varejo',desc:'Alegre e divertida de varejo',cat:'femininas',jeitos:['loja', 'promocao'],amostra:null},
+ {id:'voice_zgebd6dxbvto',nome:'Criança Animada Festa',desc:'Pra festa de criança',cat:'criancas',jeitos:['festa', 'natal'],amostra:'amostras/voz-custom-crianca-animada-festa-2026-12-23.mp3'},
+ {id:'voice_4nogo1ie5m1o',nome:'Criança Menina Festa',desc:'Menina alegre pra festa',cat:'criancas',jeitos:['festa', 'natal'],amostra:'amostras/voz-custom-crianca-menina-festa-2026-12-23.mp3'},
 ];
 const TRILHAS=[
  {nome:'Chamada Carro de Som',desc:'Fanfarra de rua, metais',file:'trilhas/trilha-propria-chamada-carro-de-som-2026-12-22.mp3'},
@@ -400,38 +410,44 @@ const EFEITOS=[
 const PACK_SALT="sQWdwnJdyX3udCKnOpIEHg==";
 const PACK_VERIFY="GoBc41A9/DrtvWQ41szHhu0IWEuG1akGH+yelFGPMF+2siSHtLhiGw==";
 const PACK_CHUNKS=9;
-const PACK_ITENS=[{"id":"pack/trilhas-00","nome":"Trilha de Natal 1","cat":"trilhas","temas":["natal"]},{"id":"pack/trilhas-01","nome":"Trilha de Natal 2","cat":"trilhas","temas":["natal"]},{"id":"pack/trilhas-02","nome":"Trilha de Natal 3","cat":"trilhas","temas":["natal"]},{"id":"pack/trilhas-03","nome":"Trilha de Natal 4","cat":"trilhas","temas":["natal"]},{"id":"pack/trilhas-04","nome":"Trilha de Natal 5","cat":"trilhas","temas":["natal"]},{"id":"pack/trilhas-05","nome":"Trilha Natal Profissional","cat":"trilhas","temas":["natal"]},{"id":"pack/trilhas-06","nome":"Trilha de Fundo 1","cat":"trilhas","temas":["loja","promocao"]},{"id":"pack/trilhas-07","nome":"Trilha de Fundo 2","cat":"trilhas","temas":["supermercado","loja"]},{"id":"pack/trilhas-08","nome":"Trilha de Fundo 3","cat":"trilhas","temas":["promocao","festa"]},{"id":"pack/trilhas-09","nome":"Trilha de Fundo 4","cat":"trilhas","temas":["farmacia","vet"]},{"id":"pack/trilhas-10","nome":"Trilha de Fundo 5","cat":"trilhas","temas":["institucional","farmacia"]},{"id":"pack/trilhas-11","nome":"Trilha de Abertura 1","cat":"trilhas","temas":["carro","promocao"]},{"id":"pack/trilhas-12","nome":"Trilha de Abertura 2","cat":"trilhas","temas":["carro","supermercado"]},{"id":"pack/trilhas-13","nome":"Trilha de Notícia","cat":"trilhas","temas":["institucional"]},{"id":"pack/trilhas-14","nome":"Trilha Premium Trânsito 1","cat":"trilhas","temas":["carro","supermercado"]},{"id":"pack/trilhas-15","nome":"Trilha Premium Trânsito 2","cat":"trilhas","temas":["carro","loja"]},{"id":"pack/trilhas-16","nome":"Trilha Premium Trânsito 3","cat":"trilhas","temas":["supermercado","promocao"]},{"id":"pack/trilhas-17","nome":"Trilha Premium Trânsito 4","cat":"trilhas","temas":["loja","promocao"]},{"id":"pack/trilhas-18","nome":"Trilha Premium Trânsito 5","cat":"trilhas","temas":["carro","promocao"]},{"id":"pack/trilhas-19","nome":"Trilha Premium Trânsito 6","cat":"trilhas","temas":["supermercado","loja"]},{"id":"pack/trilhas-20","nome":"Trilha Premium Trânsito 7","cat":"trilhas","temas":["promocao","festa"]},{"id":"pack/vinhetas-21","nome":"Vinheta Promoção no Ar","cat":"vinhetas","temas":["promocao","supermercado","loja"]},{"id":"pack/vinhetas-22","nome":"Vinheta Promoções","cat":"vinhetas","temas":["promocao","supermercado"]},{"id":"pack/vinhetas-23","nome":"Vinheta Promoção","cat":"vinhetas","temas":["promocao","loja"]},{"id":"pack/vinhetas-24","nome":"Vinheta Melhores Promoções","cat":"vinhetas","temas":["promocao","loja"]},{"id":"pack/vinhetas-25","nome":"Vinheta É Pra Valer","cat":"vinhetas","temas":["supermercado","promocao"]},{"id":"pack/vinhetas-26","nome":"Vinheta Lançamento","cat":"vinhetas","temas":["loja","promocao"]},{"id":"pack/vinhetas-27","nome":"Vinheta Aumente o Volume","cat":"vinhetas","temas":["carro"]},{"id":"pack/vinhetas-28","nome":"Vinheta Pode Aumentar o Volume","cat":"vinhetas","temas":["carro","promocao"]},{"id":"pack/vinhetas-29","nome":"Vinheta Prepare-se","cat":"vinhetas","temas":["carro","promocao"]},{"id":"pack/vinhetas-30","nome":"Vinheta Todo Mundo Ouve","cat":"vinhetas","temas":["carro","supermercado"]},{"id":"pack/vinhetas-31","nome":"Vinheta Todo Mundo Tá Curtindo","cat":"vinhetas","temas":["carro","festa"]},{"id":"pack/vinhetas-32","nome":"Vinheta Ligue Agora","cat":"vinhetas","temas":["loja","supermercado"]},{"id":"pack/vinhetas-33","nome":"Vinheta Ligue e Participe","cat":"vinhetas","temas":["loja","promocao"]},{"id":"pack/vinhetas-34","nome":"Vinheta Exclusiva","cat":"vinhetas","temas":["loja"]},{"id":"pack/vinhetas-35","nome":"Vinheta Número Um","cat":"vinhetas","temas":["supermercado","loja"]},{"id":"pack/vinhetas-36","nome":"Vinheta Primeiro Lugar","cat":"vinhetas","temas":["supermercado","loja"]},{"id":"pack/vinhetas-37","nome":"Vinheta A Melhor e Ponto","cat":"vinhetas","temas":["loja","supermercado"]},{"id":"pack/vinhetas-38","nome":"Vinheta Qualidade que Faz a Diferença","cat":"vinhetas","temas":["institucional","loja","farmacia"]},{"id":"pack/vinhetas-39","nome":"Vinheta Alto Astral","cat":"vinhetas","temas":["promocao","festa"]},{"id":"pack/vinhetas-40","nome":"Vinheta A Festa É Sua","cat":"vinhetas","temas":["festa","promocao"]},{"id":"pack/vinhetas-41","nome":"Vinheta A Festa Já Começou","cat":"vinhetas","temas":["festa"]},{"id":"pack/vinhetas-42","nome":"Vinheta É Só Alegria","cat":"vinhetas","temas":["festa","promocao"]},{"id":"pack/vinhetas-43","nome":"Vinheta Ligado em Você","cat":"vinhetas","temas":["farmacia","vet","institucional"]},{"id":"pack/vinhetas-44","nome":"Vinheta O Sucesso É Você","cat":"vinhetas","temas":["loja","institucional"]},{"id":"pack/vinhetas-45","nome":"Vinheta É Sucesso","cat":"vinhetas","temas":["loja","promocao"]},{"id":"pack/vinhetas-46","nome":"Vinheta Sente a Diferença","cat":"vinhetas","temas":["loja","farmacia"]},{"id":"pack/vinhetas-47","nome":"Vinheta Totalmente Demais","cat":"vinhetas","temas":["promocao","festa"]},{"id":"pack/vinhetas-48","nome":"Vinheta Simplesmente Diferente","cat":"vinhetas","temas":["loja","institucional"]},{"id":"pack/vinhetas-49","nome":"Vinheta Importante","cat":"vinhetas","temas":["institucional","farmacia"]},{"id":"pack/vinhetas-50","nome":"Vinheta Calma","cat":"vinhetas","temas":["farmacia","vet"]},{"id":"pack/vinhetas-51","nome":"Vinheta Feliz Ano Novo","cat":"vinhetas","temas":["natal"]},{"id":"pack/efeitos-52","nome":"Apito do Pack","cat":"efeitos","temas":["carro","festa"]},{"id":"pack/efeitos-53","nome":"Efeito Uau","cat":"efeitos","temas":["promocao","loja","festa"]},{"id":"pack/efeitos-54","nome":"Efeito Uepa","cat":"efeitos","temas":["promocao","festa"]},{"id":"pack/efeitos-55","nome":"Efeito Palmas do Pack","cat":"efeitos","temas":["promocao","loja","festa"]},{"id":"pack/efeitos-56","nome":"Efeito Fogos","cat":"efeitos","temas":["festa","promocao","natal"]},{"id":"pack/efeitos-57","nome":"Efeito Risada","cat":"efeitos","temas":["festa"]},{"id":"pack/efeitos-58","nome":"Efeito Estrela","cat":"efeitos","temas":["loja","promocao"]},{"id":"pack/efeitos-59","nome":"Efeito Sinos de Natal","cat":"efeitos","temas":["natal"]},{"id":"pack/efeitos-60","nome":"Efeito Risada Papai Noel","cat":"efeitos","temas":["natal"]},{"id":"pack/efeitos-61","nome":"Efeito Toque Mágico de Natal","cat":"efeitos","temas":["natal"]}];
-const TEMAS=[
- {nome:'🚗 Carro de som',estilo:'Locutor brasileiro de carro de som: potente, forte, animado, ritmo rápido e marcado, muita emoção, chamando o bairro. Nunca calmo, lento ou macio.',voz:'voice_r5fer4fx0i10',
+const PACK_ITENS=[{"id":"pack/trilhas-00","nome":"Trilha de Natal 1","cat":"trilhas","jeitos":["natal"]},{"id":"pack/trilhas-01","nome":"Trilha de Natal 2","cat":"trilhas","jeitos":["natal"]},{"id":"pack/trilhas-02","nome":"Trilha de Natal 3","cat":"trilhas","jeitos":["natal"]},{"id":"pack/trilhas-03","nome":"Trilha de Natal 4","cat":"trilhas","jeitos":["natal"]},{"id":"pack/trilhas-04","nome":"Trilha de Natal 5","cat":"trilhas","jeitos":["natal"]},{"id":"pack/trilhas-05","nome":"Trilha Natal Profissional","cat":"trilhas","jeitos":["natal"]},{"id":"pack/trilhas-06","nome":"Trilha de Fundo 1","cat":"trilhas","jeitos":["loja","promocao"]},{"id":"pack/trilhas-07","nome":"Trilha de Fundo 2","cat":"trilhas","jeitos":["supermercado","loja"]},{"id":"pack/trilhas-08","nome":"Trilha de Fundo 3","cat":"trilhas","jeitos":["promocao","festa"]},{"id":"pack/trilhas-09","nome":"Trilha de Fundo 4","cat":"trilhas","jeitos":["farmacia","vet"]},{"id":"pack/trilhas-10","nome":"Trilha de Fundo 5","cat":"trilhas","jeitos":["institucional","farmacia"]},{"id":"pack/trilhas-11","nome":"Trilha de Abertura 1","cat":"trilhas","jeitos":["carro","promocao"]},{"id":"pack/trilhas-12","nome":"Trilha de Abertura 2","cat":"trilhas","jeitos":["carro","supermercado"]},{"id":"pack/trilhas-13","nome":"Trilha de Notícia","cat":"trilhas","jeitos":["institucional"]},{"id":"pack/trilhas-14","nome":"Trilha Premium Trânsito 1","cat":"trilhas","jeitos":["carro","supermercado"]},{"id":"pack/trilhas-15","nome":"Trilha Premium Trânsito 2","cat":"trilhas","jeitos":["carro","loja"]},{"id":"pack/trilhas-16","nome":"Trilha Premium Trânsito 3","cat":"trilhas","jeitos":["supermercado","promocao"]},{"id":"pack/trilhas-17","nome":"Trilha Premium Trânsito 4","cat":"trilhas","jeitos":["loja","promocao"]},{"id":"pack/trilhas-18","nome":"Trilha Premium Trânsito 5","cat":"trilhas","jeitos":["carro","promocao"]},{"id":"pack/trilhas-19","nome":"Trilha Premium Trânsito 6","cat":"trilhas","jeitos":["supermercado","loja"]},{"id":"pack/trilhas-20","nome":"Trilha Premium Trânsito 7","cat":"trilhas","jeitos":["promocao","festa"]},{"id":"pack/vinhetas-21","nome":"Vinheta Promoção no Ar","cat":"vinhetas","jeitos":["promocao","supermercado","loja"]},{"id":"pack/vinhetas-22","nome":"Vinheta Promoções","cat":"vinhetas","jeitos":["promocao","supermercado"]},{"id":"pack/vinhetas-23","nome":"Vinheta Promoção","cat":"vinhetas","jeitos":["promocao","loja"]},{"id":"pack/vinhetas-24","nome":"Vinheta Melhores Promoções","cat":"vinhetas","jeitos":["promocao","loja"]},{"id":"pack/vinhetas-25","nome":"Vinheta É Pra Valer","cat":"vinhetas","jeitos":["supermercado","promocao"]},{"id":"pack/vinhetas-26","nome":"Vinheta Lançamento","cat":"vinhetas","jeitos":["loja","promocao"]},{"id":"pack/vinhetas-27","nome":"Vinheta Aumente o Volume","cat":"vinhetas","jeitos":["carro"]},{"id":"pack/vinhetas-28","nome":"Vinheta Pode Aumentar o Volume","cat":"vinhetas","jeitos":["carro","promocao"]},{"id":"pack/vinhetas-29","nome":"Vinheta Prepare-se","cat":"vinhetas","jeitos":["carro","promocao"]},{"id":"pack/vinhetas-30","nome":"Vinheta Todo Mundo Ouve","cat":"vinhetas","jeitos":["carro","supermercado"]},{"id":"pack/vinhetas-31","nome":"Vinheta Todo Mundo Tá Curtindo","cat":"vinhetas","jeitos":["carro","festa"]},{"id":"pack/vinhetas-32","nome":"Vinheta Ligue Agora","cat":"vinhetas","jeitos":["loja","supermercado"]},{"id":"pack/vinhetas-33","nome":"Vinheta Ligue e Participe","cat":"vinhetas","jeitos":["loja","promocao"]},{"id":"pack/vinhetas-34","nome":"Vinheta Exclusiva","cat":"vinhetas","jeitos":["loja"]},{"id":"pack/vinhetas-35","nome":"Vinheta Número Um","cat":"vinhetas","jeitos":["supermercado","loja"]},{"id":"pack/vinhetas-36","nome":"Vinheta Primeiro Lugar","cat":"vinhetas","jeitos":["supermercado","loja"]},{"id":"pack/vinhetas-37","nome":"Vinheta A Melhor e Ponto","cat":"vinhetas","jeitos":["loja","supermercado"]},{"id":"pack/vinhetas-38","nome":"Vinheta Qualidade que Faz a Diferença","cat":"vinhetas","jeitos":["institucional","loja","farmacia"]},{"id":"pack/vinhetas-39","nome":"Vinheta Alto Astral","cat":"vinhetas","jeitos":["promocao","festa"]},{"id":"pack/vinhetas-40","nome":"Vinheta A Festa É Sua","cat":"vinhetas","jeitos":["festa","promocao"]},{"id":"pack/vinhetas-41","nome":"Vinheta A Festa Já Começou","cat":"vinhetas","jeitos":["festa"]},{"id":"pack/vinhetas-42","nome":"Vinheta É Só Alegria","cat":"vinhetas","jeitos":["festa","promocao"]},{"id":"pack/vinhetas-43","nome":"Vinheta Ligado em Você","cat":"vinhetas","jeitos":["farmacia","vet","institucional"]},{"id":"pack/vinhetas-44","nome":"Vinheta O Sucesso É Você","cat":"vinhetas","jeitos":["loja","institucional"]},{"id":"pack/vinhetas-45","nome":"Vinheta É Sucesso","cat":"vinhetas","jeitos":["loja","promocao"]},{"id":"pack/vinhetas-46","nome":"Vinheta Sente a Diferença","cat":"vinhetas","jeitos":["loja","farmacia"]},{"id":"pack/vinhetas-47","nome":"Vinheta Totalmente Demais","cat":"vinhetas","jeitos":["promocao","festa"]},{"id":"pack/vinhetas-48","nome":"Vinheta Simplesmente Diferente","cat":"vinhetas","jeitos":["loja","institucional"]},{"id":"pack/vinhetas-49","nome":"Vinheta Importante","cat":"vinhetas","jeitos":["institucional","farmacia"]},{"id":"pack/vinhetas-50","nome":"Vinheta Calma","cat":"vinhetas","jeitos":["farmacia","vet"]},{"id":"pack/vinhetas-51","nome":"Vinheta Feliz Ano Novo","cat":"vinhetas","jeitos":["natal"]},{"id":"pack/efeitos-52","nome":"Apito do Pack","cat":"efeitos","jeitos":["carro","festa"]},{"id":"pack/efeitos-53","nome":"Efeito Uau","cat":"efeitos","jeitos":["promocao","loja","festa"]},{"id":"pack/efeitos-54","nome":"Efeito Uepa","cat":"efeitos","jeitos":["promocao","festa"]},{"id":"pack/efeitos-55","nome":"Efeito Palmas do Pack","cat":"efeitos","jeitos":["promocao","loja","festa"]},{"id":"pack/efeitos-56","nome":"Efeito Fogos","cat":"efeitos","jeitos":["festa","promocao","natal"]},{"id":"pack/efeitos-57","nome":"Efeito Risada","cat":"efeitos","jeitos":["festa"]},{"id":"pack/efeitos-58","nome":"Efeito Estrela","cat":"efeitos","jeitos":["loja","promocao"]},{"id":"pack/efeitos-59","nome":"Efeito Sinos de Natal","cat":"efeitos","jeitos":["natal"]},{"id":"pack/efeitos-60","nome":"Efeito Risada Papai Noel","cat":"efeitos","jeitos":["natal"]},{"id":"pack/efeitos-61","nome":"Efeito Toque Mágico de Natal","cat":"efeitos","jeitos":["natal"]}];
+const JEITOS=[
+ {id:'carro',nome:'🚗 Carro de som',vel:'rapida',estilo:'Locutor brasileiro de carro de som: potente, forte, animado, ritmo rápido e marcado, muita emoção, chamando o bairro. Nunca calmo, lento ou macio.',voz:'voice_r5fer4fx0i10',
   trilhas:['Chamada Carro de Som','Rua Animada','Comercial Animada Varejo'],vinhetas:['Fanfarra de Abertura','Chamada de Rua','Impacto'],efeitos:['Apito','Buzina de Carro','Fanfarra Curta'],
   dica:'Voz grave com emoção, fanfarra de rua e vinheta chamando o bairro.'},
- {nome:'🛒 Supermercado',estilo:'Locutor brasileiro de feirão de supermercado: explosivo, animado, ritmo rápido, ênfase forte nos preços e ofertas. Nunca calmo ou lento.',voz:'voice_f5hruqwghtou',
+ {id:'supermercado',nome:'🛒 Supermercado',vel:'rapida',estilo:'Locutor brasileiro de feirão de supermercado: explosivo, animado, ritmo rápido, ênfase forte nos preços e ofertas. Nunca calmo ou lento.',voz:'voice_f5hruqwghtou',
   trilhas:['Feirão Supermercado','Comercial Animada Varejo','Promoção Festa'],vinhetas:['Impacto','Fanfarra de Abertura','Chamada de Rua'],efeitos:['Caixa Registradora','Apito','Fanfarra Curta'],
   dica:'Feirão explosivo pra preço e oferta do dia.'},
- {nome:'👕 Loja / Varejo',estilo:'Locutor brasileiro comercial de loja: forte, animado, confiante, ritmo marcado, convidando pra entrar e aproveitar. Nunca calmo ou lento.',voz:'voice_temxcuqm2vup',
+ {id:'loja',nome:'👕 Loja / Varejo',vel:'normal',estilo:'Locutor brasileiro comercial de loja: forte, animado, confiante, ritmo marcado, convidando pra entrar e aproveitar. Nunca calmo ou lento.',voz:'voice_temxcuqm2vup',
   trilhas:['Loja Pop Animada','Comercial Animada Varejo','Alegre Samba-Pop'],vinhetas:['Festa de Abertura','Fanfarra de Abertura','Impacto'],efeitos:['Caixa Registradora','Palmas','Fanfarra Curta'],
   dica:'Locutor master com trilha comercial animada.'},
- {nome:'🎉 Promoção',estilo:'Locutor brasileiro de promoção: alegre, animado, ritmo rápido e festivo, muita energia nas ofertas.',voz:'voice_g6iga0z753bq',
+ {id:'promocao',nome:'🎉 Promoção',vel:'rapida',estilo:'Locutor brasileiro de promoção: alegre, animado, ritmo rápido e festivo, muita energia nas ofertas.',voz:'voice_g6iga0z753bq',
   trilhas:['Promoção Festa','Alegre Samba-Pop','Loja Pop Animada'],vinhetas:['Festa de Abertura','Impacto','Fanfarra de Abertura'],efeitos:['Palmas','Caixa Registradora','Virada de Tambor'],
   dica:'Super promoções com ritmo alegre.'},
- {nome:'🎄 Natal',estilo:'Locutor brasileiro natalino: animado e caloroso, ritmo alegre de festa de fim de ano, convidando as famílias.',voz:'voice_5x0fghdxo8cu',
+ {id:'natal',nome:'🎄 Natal',vel:'normal',estilo:'Locutor brasileiro natalino: animado e caloroso, ritmo alegre de festa de fim de ano, convidando as famílias.',voz:'voice_5x0fghdxo8cu',
   trilhas:['Natal Alegre','Alegre Samba-Pop','Institucional Clássica'],vinhetas:['Natal Sinos','Suave de Abertura','Festa de Abertura'],efeitos:['Sinos','Palmas','Fanfarra Curta'],
   dica:'Sinos, clima de Natal e convite pras famílias.'},
- {nome:'💊 Farmácia / Suave',estilo:'Locutora brasileira suave e carinhosa, calma e acolhedora, ritmo tranquilo e claro, transmitindo confiança e cuidado. Sem gritaria, sem pressa.',voz:'voice_k0xhs9jm6197',
+ {id:'farmacia',nome:'💊 Farmácia / Suave',vel:'calma',estilo:'Locutora brasileira suave e carinhosa, calma e acolhedora, ritmo tranquilo e claro, transmitindo confiança e cuidado. Sem gritaria, sem pressa.',voz:'voice_k0xhs9jm6197',
   trilhas:['Farmácia Suave','Institucional Clássica','Veterinária Carinho'],vinhetas:['Suave de Abertura','Carinho Pet'],efeitos:['Sinos'],
   dica:'Voz feminina suave e carinhosa, trilha calma, sem gritaria.'},
- {nome:'🎂 Festa de Criança',estilo:'Voz de personagem de festa infantil: aguda, alegre e animada, ritmo divertido, chamando a criançada pra brincar.',voz:'voice_zgebd6dxbvto',
+ {id:'festa',nome:'🎂 Festa de Criança',vel:'normal',estilo:'Voz de personagem de festa infantil: aguda, alegre e animada, ritmo divertido, chamando a criançada pra brincar.',voz:'voice_zgebd6dxbvto',
   trilhas:['Festa de Criança','Promoção Festa','Alegre Samba-Pop'],vinhetas:['Festa de Abertura','Fanfarra de Abertura'],efeitos:['Palmas','Apito','Virada de Tambor'],
   dica:'Voz de criança animada com ritmo alegre de festa.'},
- {nome:'🐶 Veterinária / Pet',estilo:'Locutora brasileira acolhedora e animada, carinhosa com quem ama o pet, ritmo claro e confiante, transmitindo cuidado e urgência quando precisa. Sem gritaria.',voz:'voice_k0xhs9jm6197',
+ {id:'vet',nome:'🐶 Veterinária / Pet',vel:'normal',estilo:'Locutora brasileira acolhedora e animada, carinhosa com quem ama o pet, ritmo claro e confiante, transmitindo cuidado e urgência quando precisa. Sem gritaria.',voz:'voice_k0xhs9jm6197',
   trilhas:['Veterinária Carinho','Farmácia Suave','Alegre Samba-Pop'],vinhetas:['Carinho Pet','Suave de Abertura'],efeitos:['Guizo Pet','Sinos'],
   dica:'Voz suave e acolhedora pra quem ama o bichinho, trilha calma e confiança.'},
- {nome:'🏛️ Institucional',estilo:'Locutor brasileiro institucional: voz de respeito, firme e clara, ritmo pausado e confiante, sem gritaria.',voz:'voice_v8lhofqitzyj',
+ {id:'institucional',nome:'🏛️ Institucional',vel:'calma',estilo:'Locutor brasileiro institucional: voz de respeito, firme e clara, ritmo pausado e confiante, sem gritaria.',voz:'voice_v8lhofqitzyj',
   trilhas:['Institucional Clássica','Farmácia Suave','Loja Pop Animada'],vinhetas:['Suave de Abertura','Impacto'],efeitos:['Sinos','Fanfarra Curta'],
   dica:'Voz de respeito, trilha clássica, sem gritaria.'},
 ];
-let vozSel=VOZES[0], vozBlob=null, vozBlobChave='', temaSel=TEMAS[0], modo='auto';
-function chaveLocucao(texto){return texto+'|'+vozSel.id+'|'+temaSel.nome;}
+let vozSel=VOZES[0], vozBlob=null, vozBlobChave='', jeitoSel=JEITOS[0], velSel=JEITOS[0].vel, modo='auto';
+const VELOCIDADES=[
+ {id:'calma',nome:'🐢 Mais calma',dir:'Ritmo mais calmo e pausado, sem pressa, deixando cada palavra respirar.'},
+ {id:'normal',nome:'🎙️ Normal',dir:'Ritmo normal e bem marcado, como um locutor profissional.'},
+ {id:'rapida',nome:'⚡ Mais rápida',dir:'Ritmo mais rápido e animado na interpretação, com energia, sem atropelar as palavras.'},
+];
+function velocidadeAtual(){return VELOCIDADES.find(v=>v.id===velSel)||VELOCIDADES[1];}
+function chaveLocucao(texto){return texto+'|'+vozSel.id+'|'+jeitoSel.id+'|'+velSel;}
 function locucaoDesatualizada(){const t=$('txt').value.trim();return !!vozBlob&&!!t&&vozBlobChave!==chaveLocucao(t);}
 let trilhaSel=TRILHAS[0], vinhetaSel=VINHETAS[0], efeitoSel=EFEITOS[0];
 let usaTrilha=true, usaVinheta=true, usaEfeito=true;
@@ -464,15 +480,16 @@ let catSel='todas';
 function montarVozes(){
   const gridV=$('vozes');gridV.innerHTML='';
   VOZES.filter(v=>catSel==='todas'||v.cat===catSel).forEach(v=>{
-    const b=document.createElement('button');b.className='card'+(v===vozSel?' sel':'');b.dataset.vid=v.id;
-    b.innerHTML=`<div class="t">${v.fav?'⭐ ':''}${v.nome}</div><div class="d">${v.desc}</div>`+
+    const b=document.createElement('button');b.className='card'+(v===vozSel?' sel':'')+((v.jeitos||[]).includes(jeitoSel.id)?' indicado':'');b.dataset.vid=v.id;
+    b.innerHTML=`<span class="ind">⭐</span><div class="t">${v.nome}</div><div class="d">${v.desc}</div>`+
       (v.amostra?`<span class="playbtn" data-play="${v.amostra}" title="Ouvir e escolher">▶</span>`
                 :`<span class="playbtn off" title="Amostra em breve">…</span>`);
     b.onclick=e=>{
       selecionarVoz(v);
       if(e.target.dataset&&e.target.dataset.play)preview(e.target.dataset.play);
       $('stVoz').className='status';
-      $('stVoz').textContent='Voz escolhida: '+v.nome+(locucaoDesatualizada()?'. A locução antiga era de outra voz: ao apertar ▶ Ouvir como está ficando, ela é gerada de novo com esta voz (se já tiver gerado essa versão antes, é de graça; versão nova gasta 1 das 10 do dia).':(v.amostra?'. Ouviu e gostou? Aperte “Usar esta voz e ir pra trilha”.':'. Amostra dela chega em breve; pra gerar a locução com ela já funciona.'));
+      $('stVoz').textContent='Voz escolhida: '+v.nome+(locucaoDesatualizada()?'. Trocar só marcou: ao apertar ▶ Ouvir como está ficando, a locução sai com esta voz no jeito '+jeitoSel.nome+' (se já tiver gerado essa versão antes, é de graça; versão nova gasta 1 das 10 do dia).':(v.amostra?'. Ouviu e gostou? Aperte “Usar esta voz e ir pro jeito de falar”.':'. Amostra dela chega em breve; pra gerar a locução com ela já funciona.'));
+      marcarJeitos();
     };
     gridV.appendChild(b);
   });
@@ -487,12 +504,18 @@ document.querySelectorAll('audio').forEach(a=>a.addEventListener('play',()=>para
 montarVozes();
 $('btnProximoPasso').onclick=()=>{
   $('stVoz').className='status ok';
-  $('stVoz').textContent='✅ Voz escolhida: '+vozSel.nome+'. Agora a trilha, a vinheta e o efeito.';
-  $('trilha').scrollIntoView({behavior:'smooth'});
+  $('stVoz').textContent='✅ Voz escolhida: '+vozSel.nome+'. Agora o jeito de falar.';
+  $('jeito').scrollIntoView({behavior:'smooth'});
 };
 function selecionarVoz(v){
   vozSel=v;
   document.querySelectorAll('#vozes .card').forEach(c=>c.classList.toggle('sel',c.dataset.vid===v.id));
+}
+function marcarVozesIndicadas(){
+  document.querySelectorAll('#vozes .card').forEach(c=>{
+    const v=VOZES.find(x=>x.id===c.dataset.vid);
+    c.classList.toggle('indicado',!!v&&(v.jeitos||[]).includes(jeitoSel.id));
+  });
 }
 function resolverAudio(src){return (window.AUDIOS&&window.AUDIOS[src])||encodeURI(src);}
 let amostraAudio=null,amostraChave='';
@@ -538,7 +561,7 @@ function mostrarErro(el,data,status,aoTentar){
   b.onclick=aoTentar;el.appendChild(document.createElement('br'));el.appendChild(b);
 }
 const cacheGeradas=new Map();let ultimaDoCache=false;
-// cache guardado no aparelho: mesmo texto+voz+tema não gera (nem cobra) de novo, nem fechando o app
+// cache guardado no aparelho: mesmo texto+voz+jeito+velocidade não gera (nem cobra) de novo, nem fechando o app
 function idbCache(modo,chave,valor){return new Promise(res=>{
   try{const req=indexedDB.open('spot-cache',1);
     req.onupgradeneeded=()=>req.result.createObjectStore('audios');
@@ -557,7 +580,7 @@ async function gerarLocucao(texto){
   const r=await fetch('https://meu-ingles-livid.vercel.app/api/gemini-tts',{method:'POST',
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify({text:texto,voice:vozSel.id,lang:'pt-BR',
-      style:(vozSel.id===temaSel.voz?temaSel.estilo:'Fale em português brasileiro no estilo natural desta voz ('+vozSel.nome+': '+vozSel.desc+'), propaganda clara e bem interpretada, sem trocar de personagem.')})});
+      style:jeitoSel.estilo+' '+velocidadeAtual().dir+' Mantenha o timbre e o personagem desta voz ('+vozSel.nome+'), sem trocar de personagem.'})});
   const data=await r.json().catch(()=>({}));
   if(!r.ok||!data.audio){const e=new Error('gerar');e.data=data;e.status=r.status;throw e;}
   const blob=audioDoServidor(data);cacheGeradas.set(chave,blob);idbCache('gravar',chave,blob);return blob;
@@ -590,7 +613,7 @@ async function acaoGerarManual(){
     vozBlob=await gerarLocucao(texto);vozBlobChave=chaveLocucao(texto);
     const p=$('playerVoz');p.src=URL.createObjectURL(vozBlob);p.style.display='block';p.play().catch(()=>{});
     $('stVoz').className='status ok';
-    $('stVoz').textContent=(ultimaDoCache?'✅ Essa você já tinha gerado: ouviu de novo de graça, sem gastar geração. ':'✅ Locução pronta! Essa gastou 1 das 10 gerações de hoje. ')+'Ouça quantas vezes quiser. Se tocar em outro tema, a sua propaganda vira aquele tema na hora. Depois desça pra trilha e mixagem.';
+    $('stVoz').textContent=(ultimaDoCache?'✅ Essa você já tinha gerado: ouviu de novo de graça, sem gastar geração. ':'✅ Locução pronta! Essa gastou 1 das 10 gerações de hoje. ')+'Ouça quantas vezes quiser. Trocar voz, jeito ou velocidade só marca: a versão nova gera no ▶ Ouvir como está ficando. Depois desça pra trilha e mixagem.';
   }catch(e){mostrarErro($('stVoz'),e.data,e.status,acaoGerarManual);}
   finally{$('btnGerar').disabled=false;}
 }
@@ -609,7 +632,7 @@ async function acaoOuvirTexto(){
     const p=$('playerTexto');p.src=url;p.style.display='block';p.play().catch(()=>{});
     const pv=$('playerVoz');pv.src=url;pv.style.display='block';
     $('stTexto').className='status ok';
-    $('stTexto').textContent=(ultimaDoCache?'✅ Essa você já tinha gerado: ouviu de novo de graça. ':'✅ Locução pronta! Essa gastou 1 das 10 gerações de hoje. ')+'Ouça aí em cima quantas vezes quiser. Quer outro estilo? Toque em outro tema aqui embaixo que a sua propaganda vira aquele tema.';
+    $('stTexto').textContent=(ultimaDoCache?'✅ Essa você já tinha gerado: ouviu de novo de graça. ':'✅ Locução pronta! Essa gastou 1 das 10 gerações de hoje. ')+'Ouça aí em cima quantas vezes quiser. Quer outro jeito? Escolha outra voz ou outro jeito de falar aqui embaixo e aperte ▶ Ouvir como está ficando.';
     $('stVoz').className='status ok';
     $('stVoz').textContent='✅ Locução já gerada no passo 1. Troque de voz e gere de novo só se quiser testar outra.';
   }catch(e){mostrarErro($('stTexto'),e.data,e.status,acaoOuvirTexto);}
@@ -663,7 +686,7 @@ function agendarRemix(){
   if(!vozBlob)return;
   if(locucaoDesatualizada()){
     const st=$('stMontagem');st.className='status';
-    st.textContent='🎙️ Você trocou a voz pra '+vozSel.nome+'. Aperte ▶ Ouvir como está ficando que a locução é gerada com essa voz e já sai montada com a trilha escolhida.';
+    st.textContent='🎙️ Você mudou voz, jeito ou velocidade ('+vozSel.nome+' · '+jeitoSel.nome+' · '+velocidadeAtual().nome+'). Aperte ▶ Ouvir como está ficando que a locução sai nessa combinação, já montada com a trilha escolhida.';
     return;
   }
   clearTimeout(remixTimer);
@@ -681,7 +704,7 @@ function agendarRemix(){
 function resumoMontagem(){
   const partes=[];
   if(usaVinheta&&vinhetaSel)partes.push('vinheta '+vinhetaSel.nome);
-  partes.push('voz de '+vozSel.nome);
+  partes.push('voz de '+vozSel.nome+' no jeito '+jeitoSel.nome+' ('+velocidadeAtual().nome+')');
   if(usaTrilha&&trilhaSel)partes.push('trilha '+trilhaSel.nome);
   if(usaEfeito&&efeitoSel)partes.push('efeito '+efeitoSel.nome);
   return partes.length===1?'só a voz ('+partes[0]+')':partes.join(' + ');
@@ -692,7 +715,7 @@ let packAberto=false, packChave=null;
 const packUrls=new Map();
 function itensDe(cat,proprios){
   if(!packAberto)return proprios;
-  const doPack=PACK_ITENS.filter(i=>i.cat===cat).map(i=>({nome:i.nome,desc:'📦 Pack Rádio Pro',pack:i.id,temas:i.temas}));
+  const doPack=PACK_ITENS.filter(i=>i.cat===cat).map(i=>({nome:i.nome,desc:'📦 Pack Rádio Pro',pack:i.id,jeitos:i.jeitos}));
   return [...doPack,...proprios];
 }
 function montarCatalogos(){
@@ -701,100 +724,72 @@ function montarCatalogos(){
   montarGrade('efeitos',itensDe('efeitos',EFEITOS),()=>efeitoSel,v=>efeitoSel=v,'Sem efeito');
   marcarIndicadas();
 }
-const TEMA_ID={'🚗 Carro de som':'carro','🛒 Supermercado':'supermercado','👕 Loja / Varejo':'loja','🎉 Promoção':'promocao','🎄 Natal':'natal','💊 Farmácia / Suave':'farmacia','🎂 Festa de Criança':'festa','🐶 Veterinária / Pet':'vet','🏛️ Institucional':'institucional'};
-function nomesPackDoTema(cat){
+function nomesPackDoJeito(cat){
   if(!packAberto)return [];
-  const tid=TEMA_ID[temaSel.nome];
-  return PACK_ITENS.filter(i=>i.cat===cat&&(i.temas||[]).includes(tid)).map(i=>i.nome);
+  return PACK_ITENS.filter(i=>i.cat===cat&&(i.jeitos||[]).includes(jeitoSel.id)).map(i=>i.nome);
 }
 function marcarIndicadas(){
   const marca=(idBox,lista)=>{
     document.querySelectorAll('#'+idBox+' .card').forEach(c=>
       c.classList.toggle('indicado',(lista||[]).includes(c.dataset.nome)));
   };
-  marca('trilhas',[...nomesPackDoTema('trilhas'),...temaSel.trilhas]);
-  marca('vinhetas',[...nomesPackDoTema('vinhetas'),...temaSel.vinhetas]);
-  marca('efeitos',[...nomesPackDoTema('efeitos'),...temaSel.efeitos]);
+  marca('trilhas',[...nomesPackDoJeito('trilhas'),...jeitoSel.trilhas]);
+  marca('vinhetas',[...nomesPackDoJeito('vinhetas'),...jeitoSel.vinhetas]);
+  marca('efeitos',[...nomesPackDoJeito('efeitos'),...jeitoSel.efeitos]);
 }
 montarCatalogos();
 
-// ---------- temas ----------
-function aplicarTema(t,mostrar){
-  temaSel=t;
-  document.querySelectorAll('#temas .chip').forEach((c,i)=>c.classList.toggle('sel',TEMAS[i]===t));
-  const v=VOZES.find(x=>x.id===t.voz);if(v)selecionarVoz(v);
-  const doPack=(cat)=>{const n=nomesPackDoTema(cat)[0];
+// ---------- jeito de falar (separado da voz) ----------
+function marcarJeitos(){
+  document.querySelectorAll('#jeitos .card').forEach(c=>{
+    const j=JEITOS.find(x=>x.id===c.dataset.jid);
+    c.classList.toggle('sel',j===jeitoSel);
+    c.classList.toggle('indicado',!!j&&(vozSel.jeitos||[]).includes(j.id));
+  });
+  document.querySelectorAll('#velocidades .chip').forEach(c=>
+    c.classList.toggle('sel',c.dataset.vel===velSel));
+}
+function aplicarIndicados(j){
+  // Montar pra mim: o jeito manda nas indicações (voz, velocidade, trilha, vinheta, efeito)
+  const v=VOZES.find(x=>x.id===j.voz);if(v)selecionarVoz(v);
+  velSel=j.vel||'normal';
+  const doPack=(cat)=>{const n=nomesPackDoJeito(cat)[0];
     return n?itensDe(cat,[]).find(x=>x.nome===n):null;};
-  trilhaSel=doPack('trilhas')||TRILHAS.find(x=>x.nome===t.trilhas[0])||TRILHAS[0];
-  vinhetaSel=doPack('vinhetas')||VINHETAS.find(x=>x.nome===t.vinhetas[0])||null;
-  efeitoSel=doPack('efeitos')||EFEITOS.find(x=>x.nome===t.efeitos[0])||null;
-  montarCatalogos();atualizarCardMontagem();
-  if(mostrar!==false){
-    const s=$('sugestao');s.style.display='block';s.className='suggest';
-    s.innerHTML=`<b>Tema ${t.nome} escolhido:</b> ${t.dica}<br>`+
-      `Locutor <b>${vozSel.nome}</b> · Trilha <b>${trilhaSel.nome}</b>`+
-      (vinhetaSel?` · Vinheta <b>${vinhetaSel.nome}</b>`:'')+
-      (efeitoSel?` · Efeito <b>${efeitoSel.nome}</b>`:'')+
-      `.<br>Escreva o texto no passo 1 e aperte <b>▶️ Ouvir a locução</b> (ou ✨ Montar minha propaganda) que ela já sai nesse tema.`;
-    s.scrollIntoView({behavior:'smooth',block:'nearest'});
-  }
+  trilhaSel=doPack('trilhas')||TRILHAS.find(x=>x.nome===j.trilhas[0])||TRILHAS[0];
+  vinhetaSel=doPack('vinhetas')||VINHETAS.find(x=>x.nome===j.vinhetas[0])||null;
+  efeitoSel=doPack('efeitos')||EFEITOS.find(x=>x.nome===j.efeitos[0])||null;
+  montarCatalogos();atualizarCardMontagem();marcarJeitos();marcarVozesIndicadas();
 }
-// Tocou num tema já tendo propaganda gerada: ela vira aquele tema na hora,
-// com o texto dele, na voz e no estilo do tema. Nada de amostra pronta.
-let gerandoTema=false;
-async function tocarTema(t){
-  if(gerandoTema)return;
-  aplicarTema(t,false);
-  const texto=$('txt').value.trim();
-  if(!vozBlob||!texto){aplicarTema(t);return;}
-  gerandoTema=true;pararAmostra();
-  document.querySelectorAll('#temas .chip').forEach(c=>c.disabled=true);
+function mostrarSugestao(){
   const s=$('sugestao');s.style.display='block';s.className='suggest';
-  s.innerHTML=`🎙️ <b>Virando a sua propaganda pro tema ${t.nome}...</b><br>`+
-    `Mesmo texto, agora com <b>${vozSel.nome}</b>. Se essa versão já foi gerada antes, é de graça; se for nova, gasta 1 das 10 gerações de hoje.`;
-  s.scrollIntoView({behavior:'smooth',block:'nearest'});
-  const anterior=vozBlob;
-  try{
-    const novo=await gerarLocucao(texto);
-    vozBlob=novo;vozBlobChave=chaveLocucao(texto);
-    const url=URL.createObjectURL(novo);
-    for(const id of ['playerTexto','playerVoz']){
-      const p=$(id);p.src=url;p.style.display='block';
-    }
-    document.querySelectorAll('audio').forEach(a=>a.pause());
-    $('playerTexto').play().catch(()=>{});
-    s.innerHTML=`✅ <b>Pronto! A sua propaganda virou ${t.nome}.</b> `+
-      (ultimaDoCache?'Essa versão já estava guardada, então foi <b>de graça</b>.':'Essa versão nova gastou <b>1 das 10 gerações</b> de hoje.')+
-      `<br>Locutor <b>${vozSel.nome}</b> · Trilha <b>${trilhaSel.nome}</b>`+
-      (vinhetaSel?` · Vinheta <b>${vinhetaSel.nome}</b>`:'')+
-      (efeitoSel?` · Efeito <b>${efeitoSel.nome}</b>`:'')+
-      `.<br>Não gostou? Toque em outro tema que ela vira de novo.`;
-    // atualiza o conjunto montado e o botão de baixar, sem gastar geração
-    try{
-      const mix=await mixar();
-      const urlMix=URL.createObjectURL(mix.blob);
-      const alvo=modo==='auto'?$('playerAuto'):$('playerFinal');
-      alvo.src=urlMix;alvo.style.display='block';
-      liberarBaixar(urlMix);
-    }catch(e){/* locução já tocou; conjunto ele ouve no botão de sempre */}
-  }catch(e){
-    vozBlob=anterior;
-    mostrarErro(s,e.data,e.status,()=>tocarTema(t));
-    const nota=document.createElement('div');
-    nota.textContent='A propaganda anterior continua aí, tocável do mesmo jeito.';
-    s.appendChild(nota);
-  }finally{
-    gerandoTema=false;
-    document.querySelectorAll('#temas .chip').forEach(c=>c.disabled=false);
-  }
+  s.innerHTML=`<b>Jeito ${jeitoSel.nome}:</b> ${jeitoSel.dica}<br>`+
+    `Voz <b>${vozSel.nome}</b> · Velocidade <b>${velocidadeAtual().nome}</b> · Trilha <b>${trilhaSel.nome}</b>`+
+    (vinhetaSel?` · Vinheta <b>${vinhetaSel.nome}</b>`:'')+
+    (efeitoSel?` · Efeito <b>${efeitoSel.nome}</b>`:'')+
+    (locucaoDesatualizada()
+      ?`.<br>Trocar só marcou. Aperte <b>▶ Ouvir como está ficando</b> que a locução sai nessa combinação (já gerada antes = de graça; nova = 1 das 10 do dia).`
+      :`.<br>Escreva o texto no passo 1 e aperte <b>✨ Montar minha propaganda</b> (ou ▶️ Ouvir a locução) que ela já sai nesse jeito.`);
 }
-const boxT=$('temas');
-TEMAS.forEach(t=>{
-  const b=document.createElement('button');b.className='chip';b.textContent=t.nome;
-  b.onclick=()=>tocarTema(t);
-  boxT.appendChild(b);
+function selecionarJeito(j){
+  jeitoSel=j;
+  if(modo==='auto')aplicarIndicados(j);
+  else{marcarIndicadas();marcarJeitos();marcarVozesIndicadas();atualizarCardMontagem();}
+  mostrarSugestao();
+}
+const boxJ=$('jeitos');
+JEITOS.forEach(j=>{
+  const b=document.createElement('button');b.className='card';b.dataset.jid=j.id;
+  b.innerHTML='<span class="ind">⭐</span><div class="t">'+j.nome+'</div><div class="d">'+j.dica+'</div>';
+  b.onclick=()=>selecionarJeito(j);
+  boxJ.appendChild(b);
 });
-aplicarTema(TEMAS[0],false);
+const boxVel=$('velocidades');
+VELOCIDADES.forEach(v=>{
+  const b=document.createElement('button');b.className='chip';b.dataset.vel=v.id;b.textContent=v.nome;
+  b.onclick=()=>{velSel=v.id;marcarJeitos();mostrarSugestao();};
+  boxVel.appendChild(b);
+});
+aplicarIndicados(JEITOS[0]);
 
 // ---------- mixagem no navegador ----------
 $('volTrilha').oninput=e=>$('volLbl').textContent=e.target.value+'%';
@@ -852,7 +847,7 @@ async function ouvirFicando(playerId,stEl,btn){
   try{
     if(locucaoDesatualizada()){
       const texto=$('txt').value.trim();
-      if(stEl){stEl.className='status';stEl.textContent='🎙️ Trocou a voz: gerando a locução com '+vozSel.nome+'... Se essa versão já foi gerada antes, é de graça; se for nova, gasta 1 das 10 gerações de hoje.';}
+      if(stEl){stEl.className='status';stEl.textContent='🎙️ Gerando a locução com '+vozSel.nome+' no jeito '+jeitoSel.nome+' ('+velocidadeAtual().nome+')... Se essa versão já foi gerada antes, é de graça; se for nova, gasta 1 das 10 gerações de hoje.';}
       vozBlob=await gerarLocucao(texto);vozBlobChave=chaveLocucao(texto);
       const urlVoz=URL.createObjectURL(vozBlob);
       for(const id of ['playerTexto','playerVoz']){const pv=$(id);pv.src=urlVoz;pv.style.display='block';}
@@ -868,6 +863,28 @@ async function ouvirFicando(playerId,stEl,btn){
   }catch(e){if(stEl){if(e&&e.data!==undefined)mostrarErro(stEl,e.data,e.status,()=>ouvirFicando(playerId,stEl,btn));else{stEl.className='status err';stEl.textContent='Erro na mixagem: '+e.message;}}}
   finally{if(btn)btn.disabled=false;}
 }
+async function baixarFinal(e){
+  if(!vozBlob||!locucaoDesatualizada())return; // href já é o conjunto certo
+  e.preventDefault();
+  const st=$('stMontagem');st.className='status';
+  st.textContent='🎙️ Antes de baixar, gerando a locução na combinação marcada ('+vozSel.nome+' · '+jeitoSel.nome+') pra não baixar a voz errada...';
+  try{
+    const texto=$('txt').value.trim();
+    vozBlob=await gerarLocucao(texto);vozBlobChave=chaveLocucao(texto);
+    const mix=await mixar();const url=URL.createObjectURL(mix.blob);
+    liberarBaixar(url);
+    st.className='status ok';
+    st.textContent='✅ Pronto na combinação certa: '+resumoMontagem()+'. Baixando...';
+    const a=document.createElement('a');a.href=url;a.download='propaganda.wav';
+    document.body.appendChild(a);a.click();a.remove();
+  }catch(err){
+    if(err&&err.data!==undefined)mostrarErro(st,err.data,err.status,()=>baixarFinal(e));
+    else{st.className='status err';st.textContent='Não consegui gerar pra baixar: '+err.message;}
+  }
+}
+['btnBaixar','btnBaixarAuto','btnBaixarBarra'].forEach(id=>{
+  const a=$(id);if(a)a.addEventListener('click',baixarFinal);
+});
 document.querySelectorAll('[data-ficando]').forEach(btn=>{
   btn.onclick=()=>{
     const st=btn.parentElement.querySelector('[data-stficando]');
@@ -884,10 +901,10 @@ async function acaoAuto(){
     $('stAuto').textContent='Escreva o comercial no passo 1 primeiro. Depois é só apertar aqui que eu monto tudo.';
     $('texto').scrollIntoView({behavior:'smooth'});return;
   }
-  aplicarTema(temaSel,false);
+  aplicarIndicados(jeitoSel);
   $('btnAuto').disabled=true;
   $('stAuto').className='status';
-  $('stAuto').textContent='✨ Montando pra você...\n1/3 Escolhi locutor, trilha e efeitos do tema '+temaSel.nome+'\n2/3 Gerando a locução com '+vozSel.nome+'...';
+  $('stAuto').textContent='✨ Montando pra você...\n1/3 Escolhi voz, velocidade, trilha e efeitos do jeito '+jeitoSel.nome+'\n2/3 Gerando a locução com '+vozSel.nome+'...';
   try{
     vozBlob=await gerarLocucao(texto);vozBlobChave=chaveLocucao(texto);
     $('stAuto').textContent='✨ Montando pra você...\n✅ Locução pronta\n3/3 Mixando com a trilha...';
@@ -898,7 +915,7 @@ async function acaoAuto(){
     $('btnQueroMudar').style.display='block';
     const r=$('resumoAuto');r.style.display='block';
     r.innerHTML='✅ <b>Propaganda pronta ('+Math.round(total)+' segundos)!</b><br>'+
-      'Tema: <b>'+temaSel.nome+'</b><br>Locutor: <b>'+vozSel.nome+'</b><br>'+
+      'Jeito de falar: <b>'+jeitoSel.nome+'</b> ('+velocidadeAtual().nome+')<br>Voz: <b>'+vozSel.nome+'</b><br>'+
       (usaTrilha?'Trilha: <b>'+trilhaSel.nome+'</b>':'Sem trilha')+
       (usaVinheta&&vinhetaSel?'<br>Vinheta: <b>'+vinhetaSel.nome+'</b>':'')+
       (usaEfeito&&efeitoSel?'<br>Efeito: <b>'+efeitoSel.nome+'</b>':'')+
@@ -962,8 +979,8 @@ async function desbloquearPack(codigo,silencioso){
     const q=cat=>PACK_ITENS.filter(i=>i.cat===cat).length;
     st.className='status ok';
     st.textContent='✅ Pack aberto! '+q('trilhas')+' trilhas, '+q('vinhetas')+' vinhetas e '+q('efeitos')+
-      ' efeitos do teu Pack Rádio Pro já estão nas etapas 4, 5 e 6, marcados com 📦. O código ficou guardado neste aparelho.';
-    aplicarTema(temaSel,false);montarCatalogos();atualizarCardMontagem();
+      ' efeitos do teu Pack Rádio Pro já estão nas etapas de trilha, vinheta e efeito, marcados com 📦. O código ficou guardado neste aparelho.';
+    montarCatalogos();atualizarCardMontagem();marcarIndicadas();
     return true;
   }catch(e){
     if(!silencioso){st.className='status err';
@@ -984,7 +1001,7 @@ $('btnTrancar').onclick=()=>{
   try{localStorage.removeItem('spot-pack-codigo');}catch(e){}
   $('packForm').style.display='flex';$('btnTrancar').style.display='none';$('packCodigo').value='';
   $('stPack').className='status';$('stPack').textContent='🔒 Pack trancado e código esquecido neste aparelho. O aplicativo continua com as trilhas próprias.';
-  aplicarTema(temaSel,false);montarCatalogos();atualizarCardMontagem();
+  montarCatalogos();atualizarCardMontagem();marcarIndicadas();
 };
 try{const salvo=localStorage.getItem('spot-pack-codigo');
   if(salvo)desbloquearPack(salvo,true);}catch(e){}
