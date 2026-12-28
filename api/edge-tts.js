@@ -147,6 +147,12 @@ const VOICES = {
   'pt-BR': 'pt-BR-AntonioNeural',
   'en-US': 'en-US-AriaNeural'
 };
+/* v203 LIBRIA: diálogo com duas vozes. Só estas vozes gratuitas do Edge;
+   pedido sem voice (Meu Inglês/Spot) continua Antonio/Aria. */
+const ALLOWED_VOICES = new Set([
+  'pt-BR-AntonioNeural', 'pt-BR-FranciscaNeural', 'pt-BR-DonatoNeural', 'pt-BR-ThalitaNeural',
+  'en-US-AriaNeural', 'en-US-ChristopherNeural', 'en-US-GuyNeural', 'en-US-JennyNeural'
+]);
 
 
 function escapeXml(s) {
@@ -275,7 +281,7 @@ export default async function handler(req, res) {
   const text = String(body?.text || '').trim().slice(0, 1200);
   if (!text) return res.status(400).json({ error: 'text_required' });
   const lang = String(body?.lang || 'pt-BR').toLowerCase().startsWith('en') ? 'en-US' : 'pt-BR';
-  const voice = VOICES[lang];
+  const voice = ALLOWED_VOICES.has(body?.voice) ? body.voice : VOICES[lang];
 
   try {
     const mp3 = await synthesize(text, voice, lang, body?.prosody);
