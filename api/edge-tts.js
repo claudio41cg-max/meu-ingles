@@ -158,7 +158,24 @@ function escapeXml(s) {
     .replace(/'/g, '&apos;');
 }
 
-function synthesize(text, voice, lang) {
+/* Prosody opcional (emoção do LIBRIA v201): rate/volume em %, pitch em Hz.
+   Sem prosody no pedido, continua +0/+0/+0 — Meu Inglês e Spot intactos. */
+function clampProsody(prosody) {
+  const num = (v, min, max) => {
+    const n = Math.round(Number(v) || 0);
+    return Math.max(min, Math.min(max, n));
+  };
+  const p = prosody && typeof prosody === 'object' ? prosody : {};
+  return {
+    rate: num(p.rate, -35, 35),
+    pitch: num(p.pitch, -40, 40),
+    volume: num(p.volume, -50, 50)
+  };
+}
+const signed = n => (n >= 0 ? '+' : '') + n;
+
+function synthesize(text, voice, lang, prosody) {
+  const pro = clampProsody(prosody);
   return new Promise((resolve, reject) => {
     const url =
       'wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1' +
@@ -205,7 +222,7 @@ function synthesize(text, voice, lang) {
       );
       const ssml =
         `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='${lang}'>` +
-        `<voice name='${voice}'><prosody pitch='+0Hz' rate='+0%' volume='+0%'>${escapeXml(text)}</prosody></voice></speak>`;
+        `<voice name='${voice}'><prosody pitch='${signed(pro.pitch)}Hz' rate='${signed(pro.rate)}%' volume='${signed(pro.volume)}%'>${escapeXml(text)}</prosody></voice></speak>`;
       ws.send(
         `X-RequestId:${randomUUID().replace(/-/g, '')}\r\nContent-Type:application/ssml+xml\r\n` +
           `X-Timestamp:${ts}Z\r\nPath:ssml\r\n\r\n${ssml}`
@@ -261,7 +278,7 @@ export default async function handler(req, res) {
   const voice = VOICES[lang];
 
   try {
-    const mp3 = await synthesize(text, voice, lang);
+    const mp3 = await synthesize(text, voice, lang, body?.prosody);
     return res.status(200).json({
       audio: mp3.toString('base64'),
       format: 'mp3',
